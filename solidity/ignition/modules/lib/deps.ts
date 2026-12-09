@@ -32,6 +32,21 @@ export const ZetoLockableLibModule = buildModule("ZetoLockableLib", (m) => {
   return { zetoLockableLib };
 });
 
+export const NullifierStorageDeployerModule = buildModule(
+  "NullifierStorageDeployer",
+  (m) => {
+    const { smtLib, poseidon2, poseidon3 } = m.useModule(SmtLibModule);
+    const nullifierStorageDeployer = m.library("NullifierStorageDeployer", {
+      libraries: {
+        SmtLib: smtLib,
+        PoseidonUnit2L: poseidon2,
+        PoseidonUnit3L: poseidon3,
+      },
+    });
+    return { nullifierStorageDeployer };
+  },
+);
+
 export const DepositVerifierModule = buildModule(
   "Groth16Verifier_Deposit",
   (m) => {
