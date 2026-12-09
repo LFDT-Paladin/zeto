@@ -20,7 +20,7 @@ import {IZeto, MAX_SMT_DEPTH} from "./interfaces/IZeto.sol";
 import {IZetoInitializable} from "./interfaces/IZetoInitializable.sol";
 import {ZetoFungible} from "./zeto_fungible.sol";
 import {IZetoStorage} from "./interfaces/IZetoStorage.sol";
-import {NullifierStorage} from "./storage/nullifier.sol";
+import {NullifierStorageDeployer} from "./storage/nullifier_storage_deployer.sol";
 
 /// @title A sample base implementation of a Zeto based token contract with nullifiers
 /// @author Kaleido, Inc.
@@ -32,7 +32,7 @@ abstract contract ZetoFungibleNullifier is ZetoFungible {
         address initialOwner,
         IZetoInitializable.VerifiersInfo calldata verifiers
     ) internal onlyInitializing {
-        IZetoStorage storage_ = new NullifierStorage();
+        IZetoStorage storage_ = NullifierStorageDeployer.deploy();
         __ZetoFungible_init(name_, symbol_, initialOwner, verifiers, storage_);
     }
 
