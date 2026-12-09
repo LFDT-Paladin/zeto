@@ -17,7 +17,7 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const { Poseidon, newSalt } = require("../index.js");
 
 const poseidonHash4 = Poseidon.poseidon4;
@@ -32,14 +32,12 @@ describe("check_nullifiers circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/check_nullifiers.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/check_nullifiers.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
     sender.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(sender.privKey);
+    senderPrivateKey = formatPrivKey(sender.privKey);
 
     keypair = genKeypair();
     receiver.privKey = keypair.privKey;
@@ -150,6 +148,6 @@ describe("check_nullifiers circuit tests", () => {
       err = e;
     }
     // console.log(err);
-    expect(err).to.match(/Error in template Zeto_159 line: 53/);
+    expect(err).to.match(/Error in template Zeto_\d+ line: 52/);
   });
 });

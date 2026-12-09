@@ -24,7 +24,7 @@ import {
 import { expect } from "chai";
 import { loadCircuit, Poseidon, encodeProof, kycHash } from "zeto-js";
 import { groth16 } from "snarkjs";
-import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
+import { Merkletree, InMemoryDB, str2Bytes } from "zeto-js";
 import {
   UTXO,
   User,
@@ -106,14 +106,14 @@ function randomBytes32(): string {
 // rather than an SMT, so there's no Merkle root to assert membership against.
 function encodeUnlockedProof(root: BigNumberish, proof: any) {
   return new AbiCoder().encode(
-    ["uint256 root", "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["uint256 root", "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [root, proof],
   );
 }
 
 function encodeLockedProof(proof: any) {
   return new AbiCoder().encode(
-    ["tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [proof],
   );
 }
@@ -162,15 +162,15 @@ describe(
 
     const tx2 = await zeto
       .connect(deployer)
-      .register(Alice.babyJubPublicKey, "0x");
+      .register(Alice.publicKey, "0x");
     const result1 = await tx2.wait();
     const tx3 = await zeto
       .connect(deployer)
-      .register(Bob.babyJubPublicKey, "0x");
+      .register(Bob.publicKey, "0x");
     const result2 = await tx3.wait();
     const tx4 = await zeto
       .connect(deployer)
-      .register(Charlie.babyJubPublicKey, "0x");
+      .register(Charlie.publicKey, "0x");
     const result3 = await tx4.wait();
 
     const storage1 = new InMemoryDB(str2Bytes("alice"));
@@ -248,18 +248,18 @@ describe(
     // Alice generates inclusion proofs for the identities in the transaction
     const identitiesRoot = await smtKyc.root();
     const aProof = await smtKyc.generateCircomVerifierProof(
-      kycHash(Alice.babyJubPublicKey),
+      kycHash(Alice.publicKey),
       identitiesRoot,
     );
     const aliceProof = aProof.siblings.map((s) => s.bigInt());
     const bProof = await smtKyc.generateCircomVerifierProof(
-      kycHash(Bob.babyJubPublicKey),
+      kycHash(Bob.publicKey),
       identitiesRoot,
     );
     const bobProof = bProof.siblings.map((s) => s.bigInt());
 
     const cProof = await smtKyc.generateCircomVerifierProof(
-      kycHash(Charlie.babyJubPublicKey),
+      kycHash(Charlie.publicKey),
       identitiesRoot,
     );
     const charlieProof = cProof.siblings.map((s) => s.bigInt());
@@ -317,8 +317,8 @@ describe(
       const hash = Poseidon.poseidon4([
         BigInt(receivedValue),
         receivedSalt,
-        outputOwners[i].babyJubPublicKey[0],
-        outputOwners[i].babyJubPublicKey[1],
+        outputOwners[i].publicKey[0],
+        outputOwners[i].publicKey[1],
       ]);
       expect(incomingUTXOs[i]).to.equal(hash);
       await smtAlice.add(incomingUTXOs[i], incomingUTXOs[i]);
@@ -402,7 +402,7 @@ describe(
     utxo0 = newUTXO(0, Alice);
     const identitiesRoot = await smtKyc.root();
     const proof3 = await smtKyc.generateCircomVerifierProof(
-      kycHash(Alice.babyJubPublicKey),
+      kycHash(Alice.publicKey),
       identitiesRoot,
     );
     const identitiesMerkleProofs = [
@@ -480,11 +480,11 @@ describe(
     // Alice generates inclusion proofs for the identities in the transaction
     const identitiesRoot = await smtKyc.root();
     const proof3 = await smtKyc.generateCircomVerifierProof(
-      kycHash(Alice.babyJubPublicKey),
+      kycHash(Alice.publicKey),
       identitiesRoot,
     );
     const proof4 = await smtKyc.generateCircomVerifierProof(
-      kycHash(Bob.babyJubPublicKey),
+      kycHash(Bob.publicKey),
       identitiesRoot,
     );
     const identityMerkleProofs = [
@@ -534,8 +534,8 @@ describe(
     const hash = Poseidon.poseidon4([
       BigInt(receivedValue),
       receivedSalt,
-      Bob.babyJubPublicKey[0],
-      Bob.babyJubPublicKey[1],
+      Bob.publicKey[0],
+      Bob.publicKey[1],
     ]);
     expect(incomingUTXOs[0]).to.equal(hash);
 
@@ -568,11 +568,11 @@ describe(
     // Bob would need his own SMT instance in a real-world scenario
     const identitiesRoot = await smtKyc.root();
     const proof3 = await smtKyc.generateCircomVerifierProof(
-      kycHash(Bob.babyJubPublicKey),
+      kycHash(Bob.publicKey),
       identitiesRoot,
     );
     const proof4 = await smtKyc.generateCircomVerifierProof(
-      kycHash(Charlie.babyJubPublicKey),
+      kycHash(Charlie.publicKey),
       identitiesRoot,
     );
     const identitiesMerkleProofs = [
@@ -665,21 +665,21 @@ describe(
       smtKycUnregistered = new Merkletree(storage5, true, 10);
 
       await smtKycUnregistered.add(
-        kycHash(Bob.babyJubPublicKey),
-        kycHash(Bob.babyJubPublicKey),
+        kycHash(Bob.publicKey),
+        kycHash(Bob.publicKey),
       );
 
       // add the unregistered user to the local KYC SMT, but not to the onchain SMT
       await smtKycUnregistered.add(
-        kycHash(unregistered.babyJubPublicKey),
-        kycHash(unregistered.babyJubPublicKey),
+        kycHash(unregistered.publicKey),
+        kycHash(unregistered.publicKey),
       );
     });
 
     it("deposit by an unregistered user should fail", async function () {
       const identitiesRoot = await smtKycUnregistered.root();
       const proof3 = await smtKycUnregistered.generateCircomVerifierProof(
-        kycHash(unregistered.babyJubPublicKey),
+        kycHash(unregistered.publicKey),
         identitiesRoot,
       );
       const identitiesMerkleProofs = [
@@ -771,12 +771,12 @@ describe(
       const identitiesRoot = await smtKyc.root();
       // generate the identity proofs for the sender (Alice)
       const proof3 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Alice.babyJubPublicKey),
+        kycHash(Alice.publicKey),
         identitiesRoot,
       );
       // generate the identity proofs for the 1st owner of the output UTXO (Bob)
       const proof4 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Bob.babyJubPublicKey),
+        kycHash(Bob.publicKey),
         identitiesRoot,
       );
       const identitiesMerkleProofs = [
@@ -836,7 +836,7 @@ describe(
 
         const identitiesRoot = await smtKyc.root();
         const idProofBob = await smtKyc.generateCircomVerifierProof(
-          kycHash(Bob.babyJubPublicKey),
+          kycHash(Bob.publicKey),
           identitiesRoot,
         );
         const identityMerkleProofs = [
@@ -982,11 +982,11 @@ describe(
         const nullifier1 = newNullifier(lockedUtxo1, Bob);
         const identitiesRoot = await smtKyc.root();
         const idProofBob = await smtKyc.generateCircomVerifierProof(
-          kycHash(Bob.babyJubPublicKey),
+          kycHash(Bob.publicKey),
           identitiesRoot,
         );
         const idProofAlice = await smtKyc.generateCircomVerifierProof(
-          kycHash(Alice.babyJubPublicKey),
+          kycHash(Alice.publicKey),
           identitiesRoot,
         );
         const identityMerkleProofs = [
@@ -1103,7 +1103,7 @@ describe(
 
         const identitiesRoot = await smtKyc.root();
         const idProofAlice = await smtKyc.generateCircomVerifierProof(
-          kycHash(Alice.babyJubPublicKey),
+          kycHash(Alice.publicKey),
           identitiesRoot,
         );
         const identityMerkleProofs = [
@@ -1161,11 +1161,11 @@ describe(
         const nullifier1 = newNullifier(lockedUtxo, Alice);
         const identitiesRoot = await smtKyc.root();
         const idProofAlice = await smtKyc.generateCircomVerifierProof(
-          kycHash(Alice.babyJubPublicKey),
+          kycHash(Alice.publicKey),
           identitiesRoot,
         );
         const idProofBob = await smtKyc.generateCircomVerifierProof(
-          kycHash(Bob.babyJubPublicKey),
+          kycHash(Bob.publicKey),
           identitiesRoot,
         );
         const identityMerkleProofs = [
@@ -1271,7 +1271,7 @@ describe(
 
         const identitiesRoot = await smtKyc.root();
         const idProofOwner = await smtKyc.generateCircomVerifierProof(
-          kycHash(owner.babyJubPublicKey),
+          kycHash(owner.publicKey),
           identitiesRoot,
         );
         const identityMerkleProofs = [
@@ -1505,11 +1505,11 @@ describe(
 
       const identitiesRoot = await smtKyc.root();
       const proof3 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Alice.babyJubPublicKey),
+        kycHash(Alice.publicKey),
         identitiesRoot,
       );
       const proof4 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Bob.babyJubPublicKey),
+        kycHash(Bob.publicKey),
         identitiesRoot,
       );
       const identitiesMerkleProofs = [
@@ -1554,11 +1554,11 @@ describe(
 
       const identitiesRoot = await smtKyc.root();
       const proof3 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Bob.babyJubPublicKey),
+        kycHash(Bob.publicKey),
         identitiesRoot,
       );
       const proof4 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Alice.babyJubPublicKey),
+        kycHash(Alice.publicKey),
         identitiesRoot,
       );
       const identitiesMerkleProofs = [
@@ -1598,11 +1598,11 @@ describe(
 
       const identitiesRoot = await smtKyc.root();
       const proof3 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Bob.babyJubPublicKey),
+        kycHash(Bob.publicKey),
         identitiesRoot,
       );
       const proof4 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Alice.babyJubPublicKey),
+        kycHash(Alice.publicKey),
         identitiesRoot,
       );
       const identitiesMerkleProofs = [
@@ -1659,15 +1659,15 @@ describe(
 
       const identitiesRoot = await smtKyc.root();
       const proof3 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Alice.babyJubPublicKey),
+        kycHash(Alice.publicKey),
         identitiesRoot,
       );
       const proof4 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Bob.babyJubPublicKey),
+        kycHash(Bob.publicKey),
         identitiesRoot,
       );
       const proof5 = await smtKyc.generateCircomVerifierProof(
-        kycHash(Charlie.babyJubPublicKey),
+        kycHash(Charlie.publicKey),
         identitiesRoot,
       );
       const identitiesMerkleProofs = [
@@ -1781,7 +1781,7 @@ describe(
     ) as BigNumberish[];
     const outputValues = outputs.map((output) => BigInt(output.value || 0n));
     const outputOwnerPublicKeys: BigNumberish[][] = owners.map(
-      (owner) => owner.babyJubPublicKey,
+      (owner) => owner.publicKey,
     ) as BigNumberish[][];
     const startWitnessCalculation = Date.now();
 
@@ -1868,7 +1868,7 @@ describe(
 
 function encodeToBytes(root: any, proof: any) {
   return new AbiCoder().encode(
-    ["uint256 root", "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["uint256 root", "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [root, proof],
   );
 }

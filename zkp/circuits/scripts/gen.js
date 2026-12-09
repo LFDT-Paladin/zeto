@@ -2,9 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
 const { promisify } = require('util');
-const axios = require('axios');
 const yargs = require('yargs/yargs');
-const blake = require('blakejs');
 const { hideBin } = require('yargs/helpers');
 const argv = yargs(hideBin(process.argv))
   .option('c', {
@@ -105,68 +103,33 @@ const log = (circuit, message) => {
   console.log(logPrefix(circuit) + ' ' + message);
 };
 
-const calculateHash = async (ptauFile) => {
-  return new Promise((resolve, reject) => {
-    const context = blake.blake2bInit(64, null);
-    const ptauStream = fs.createReadStream(ptauFile);
-
-    ptauStream.on('data', (chunk) => {
-      blake.blake2bUpdate(context, chunk);
-    });
-
-    ptauStream.on('end', () => {
-      const computedHashBytes = blake.blake2bFinal(context);
-      const computedHash = Buffer.from(computedHashBytes).toString('hex');
-      resolve(computedHash);
-    });
-
-    ptauStream.on('error', (err) => {
-      reject(err);
-    });
-  });
-};
-
-const downloadAndVerifyPtau = async (ptau) => {
+// There is no public powers-of-tau ceremony for BLS12-381 in the snarkjs
+// format, so the PTAU files are generated locally, once, and kept in
+// PTAU_DOWNLOAD_PATH. They are named powersOfTau_bls12381_<power>.ptau.
+// The result is only good for testing: whoever runs this knows the secret.
+const ensurePtau = async (ptau) => {
   const ptauFile = path.join(ptauDownload, `${ptau}.ptau`);
-  if (!compileOnly && !fs.existsSync(ptauFile)) {
-    log(ptau, `PTAU file does not exist, downloading and verifying`);
-    try {
-      const response = await axios.get(`https://storage.googleapis.com/zkevm/ptau/${ptau}.ptau`, {
-        responseType: 'stream',
-      });
-
-      const writer = fs.createWriteStream(ptauFile);
-      response.data.pipe(writer);
-      await new Promise((resolve, reject) => {
-        writer.on('finish', resolve);
-        writer.on('error', reject);
-      });
-    } catch (error) {
-      log(ptau, `Failed to download PTAU file: ${error}`);
-      process.exit(1);
-    }
-
-    // Compute blake2b hash and compare to expected value
-    try {
-      const computedHash = await calculateHash(ptauFile);
-
-      const ptauHashes = require('./ptau_valid_hashes.json');
-      const expectedHash = ptauHashes[`${ptau}`];
-
-      if (verbose) {
-        log(ptau, `Expected hash: ${expectedHash}`);
-        log(ptau, `Computed hash: ${computedHash}`);
-      }
-
-      if (expectedHash != computedHash) {
-        throw new Error(`${ptau} Expected PTAU hash ${expectedHash}, got ${computedHash}`);
-      } else {
-        log(ptau, 'Verification successful');
-      }
-    } catch (error) {
-      log(ptau, `Failed to validate PTAU file: ${error}`);
-      process.exit(1);
-    }
+  if (compileOnly || fs.existsSync(ptauFile)) {
+    return;
+  }
+  const power = ptau.match(/_(\d+)$/)?.[1];
+  if (!power) {
+    log(ptau, 'Cannot tell the size of the PTAU file from its name');
+    process.exit(1);
+  }
+  log(ptau, `PTAU file does not exist, generating a test one (2^${power}). This is slow for large sizes`);
+  const stage0 = path.join(ptauDownload, `${ptau}.0.tmp`);
+  const stage1 = path.join(ptauDownload, `${ptau}.1.tmp`);
+  try {
+    await execAsync(`npx snarkjs powersoftau new bls12381 ${power} ${stage0}`);
+    await execAsync(`npx snarkjs powersoftau contribute ${stage0} ${stage1} --name=test -e="test entropy, not secret"`);
+    await execAsync(`npx snarkjs powersoftau prepare phase2 ${stage1} ${ptauFile}`);
+  } catch (error) {
+    log(ptau, `Failed to generate PTAU file: ${error}`);
+    process.exit(1);
+  } finally {
+    fs.rmSync(stage0, { force: true });
+    fs.rmSync(stage1, { force: true });
   }
 };
 
@@ -182,7 +145,7 @@ const processCircuit = async (circuit, ptau, skipSolidityGeneration) => {
   }
 
   log(circuit, `Compiling circuit`);
-  const { stdout: cmOut, stderr: cmErr } = await execAsync(`circom ${circomInput} --output ${circuitsRoot} --sym --wasm`);
+  const { stdout: cmOut, stderr: cmErr } = await execAsync(`circom ${circomInput} --output ${circuitsRoot} --sym --wasm --prime bls12381`);
   if (verbose) {
     if (cmOut) {
       log(circuit, 'compile output:\n' + cmOut);
@@ -195,7 +158,7 @@ const processCircuit = async (circuit, ptau, skipSolidityGeneration) => {
     return;
   }
 
-  const { stdout: ctOut, stderr: ctErr } = await execAsync(`circom ${circomInput} --output ${provingKeysRoot} --r1cs`);
+  const { stdout: ctOut, stderr: ctErr } = await execAsync(`circom ${circomInput} --output ${provingKeysRoot} --r1cs --prime bls12381`);
   if (verbose) {
     if (ctOut) {
       log(circuit, 'constraint generation output:\n' + ctOut);
@@ -233,8 +196,10 @@ const processCircuit = async (circuit, ptau, skipSolidityGeneration) => {
   }
 
   log(circuit, `Generating solidity verifier`);
-  const solidityFile = path.join(__dirname, '..', '..', '..', 'solidity', 'contracts', 'verifiers', 'impl', `${circuit}.sol`);
-  const { stdout: svOut, stderr: svErr } = await execAsync(`npx snarkjs zkey export solidityverifier ${zkeyOutput} ${solidityFile}`);
+  const solidityFile = path.join(__dirname, '..', '..', '..', 'solidity', 'contracts', 'verifiers', `verifier_${circuit}.sol`);
+  const { stdout: svOut, stderr: svErr } = await execAsync(
+    `node ${path.join(__dirname, 'gen-verifier.js')} ${path.join(provingKeysRoot, `${circuit}-vkey.json`)} Groth16Verifier_${toCamelCase(circuit)} ${solidityFile}`
+  );
   if (verbose) {
     if (svOut) {
       log(circuit, 'solidity verifier export output:\n' + svOut);
@@ -243,14 +208,6 @@ const processCircuit = async (circuit, ptau, skipSolidityGeneration) => {
       log(circuit, 'solidity verifier export error:\n' + svErr);
     }
   }
-  log(circuit, `Modifying the contract name in the Solidity file`);
-  const camelCaseCircuitName = toCamelCase(circuit);
-  const solidityFileTmp = `${solidityFile}.tmp`;
-
-  const fileContent = fs.readFileSync(solidityFile, 'utf8');
-  const updatedContent = fileContent.replace(' Groth16Verifier ', ` Verifier_${camelCaseCircuitName} `);
-  fs.writeFileSync(solidityFileTmp, updatedContent);
-  fs.renameSync(solidityFileTmp, solidityFile);
   log(circuit, `Circuit process complete`);
 };
 
@@ -340,7 +297,7 @@ const run = async () => {
     // download the PTAU files serially to avoid
     // overwhelming the build server. plus doing
     // these in parallel doesn't really help
-    await downloadAndVerifyPtau(p);
+    await ensurePtau(p);
   }
 
   for (const [circuit, { ptau, skipSolidityGeneration, batchPtau }] of circuitsArray) {

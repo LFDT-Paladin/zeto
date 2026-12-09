@@ -24,7 +24,7 @@ describe('SHA3_512_bytes circuit tests', () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/sha3_512_bytes.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/sha3_512_bytes.circom'), { prime: "bls12381" });
   });
 
   it('should generate the right sha3 hash', async () => {
@@ -42,7 +42,7 @@ describe('SHA3_512 (bits) circuit tests', () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/sha3_bits.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/sha3_bits.circom'), { prime: "bls12381" });
   });
 
   it('should generate the right sha3 hash', async () => {
@@ -60,7 +60,7 @@ describe('SHA3_256_bytes circuit tests', () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/sha3_256_bytes_800.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/sha3_256_bytes_800.circom'), { prime: "bls12381" });
   });
 
   it('should generate the right h(ek) = sha3-256(ek), given the ek', async () => {
@@ -81,7 +81,7 @@ describe('Keccak_512_bytes circuit tests', () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/keccak_bytes.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/keccak_bytes.circom'), { prime: "bls12381" });
   });
 
   it('should generate the right keccak hash', async () => {
@@ -99,7 +99,7 @@ describe('Unpack bytes circuit tests', () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/unpack_bytes.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/unpack_bytes.circom'), { prime: "bls12381" });
   });
 
   it('test bytesToBits() is equivalent to the UnpackBytes circuit', async () => {
@@ -118,7 +118,7 @@ describe('Pack bytes circuit tests', () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/pack_bytes.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/pack_bytes.circom'), { prime: "bls12381" });
   });
 
   it('test bitToBytes() is equivalent to the PackBits circuit', async () => {

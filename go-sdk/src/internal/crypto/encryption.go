@@ -20,8 +20,7 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/iden3/go-iden3-crypto/ff"
-	"github.com/iden3/go-iden3-crypto/poseidon"
+	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
 var two128 big.Int
@@ -67,18 +66,18 @@ func PoseidonEncrypt(msg []*big.Int, key []*big.Int, nonce *big.Int) ([]*big.Int
 	i := 0
 	for ; i < n; i++ {
 		// Iterate Poseidon on the state
-		state, err = poseidon.HashEx(state, 4)
+		state, err = PoseidonEx(state, 4)
 		if err != nil {
 			return nil, err
 		}
 
 		// Modify the state for the next round
 		// state[1] = addMod(message[i * 3], state[1]);
-		state[1] = ff.NewElement().Add(ff.NewElement().SetBigInt(message[i*3]), ff.NewElement().SetBigInt(state[1])).ToBigIntRegular(state[1])
+		state[1] = addMod(message[i*3], state[1])
 		// state[2] = addMod(message[i * 3 + 1], state[2]);
-		state[2] = ff.NewElement().Add(ff.NewElement().SetBigInt(message[i*3+1]), ff.NewElement().SetBigInt(state[2])).ToBigIntRegular(state[2])
+		state[2] = addMod(message[i*3+1], state[2])
 		// state[3] = addMod(message[i * 3 + 2], state[3]);
-		state[3] = ff.NewElement().Add(ff.NewElement().SetBigInt(message[i*3+2]), ff.NewElement().SetBigInt(state[3])).ToBigIntRegular(state[3])
+		state[3] = addMod(message[i*3+2], state[3])
 
 		// Record the three elements of the encrypted message
 		cipherText[i*3] = state[1]
@@ -87,7 +86,7 @@ func PoseidonEncrypt(msg []*big.Int, key []*big.Int, nonce *big.Int) ([]*big.Int
 	}
 
 	// Iterate Poseidon on the state one last time
-	state, err = poseidon.HashEx(state, 4)
+	state, err = PoseidonEx(state, 4)
 	if err != nil {
 		return nil, err
 	}
@@ -130,18 +129,18 @@ func PoseidonDecrypt(cipherText []*big.Int, key []*big.Int, nonce *big.Int, leng
 	i := 0
 	for ; i < n/3; i++ {
 		// Iterate Poseidon on the state
-		state, err = poseidon.HashEx(state, 4)
+		state, err = PoseidonEx(state, 4)
 		if err != nil {
 			return nil, err
 		}
 
 		// Modify the state for the next round
 		// message[1] = subMod(cipherText[i * 3], state[1]);
-		message[i*3] = ff.NewElement().Sub(ff.NewElement().SetBigInt(cipherText[i*3]), ff.NewElement().SetBigInt(state[1])).ToBigIntRegular(state[1])
+		message[i*3] = subMod(cipherText[i*3], state[1])
 		// state[2] = subMod(cipherText[i * 3 + 1], state[2]);
-		message[i*3+1] = ff.NewElement().Sub(ff.NewElement().SetBigInt(cipherText[i*3+1]), ff.NewElement().SetBigInt(state[2])).ToBigIntRegular(state[2])
+		message[i*3+1] = subMod(cipherText[i*3+1], state[2])
 		// state[3] = subMod(cipherText[i * 3 + 2], state[3]);
-		message[i*3+2] = ff.NewElement().Sub(ff.NewElement().SetBigInt(cipherText[i*3+2]), ff.NewElement().SetBigInt(state[3])).ToBigIntRegular(state[3])
+		message[i*3+2] = subMod(cipherText[i*3+2], state[3])
 
 		state[1] = cipherText[i*3]
 		state[2] = cipherText[i*3+1]
@@ -164,7 +163,7 @@ func PoseidonDecrypt(cipherText []*big.Int, key []*big.Int, nonce *big.Int, leng
 	}
 
 	// Iterate Poseidon on the state one last time
-	state, err = poseidon.HashEx(state, 4)
+	state, err = PoseidonEx(state, 4)
 	if err != nil {
 		return nil, err
 	}
@@ -176,4 +175,14 @@ func PoseidonDecrypt(cipherText []*big.Int, key []*big.Int, nonce *big.Int, leng
 	}
 
 	return message[:length], nil
+}
+
+func addMod(a, b *big.Int) *big.Int {
+	r := new(big.Int).Add(a, b)
+	return r.Mod(r, fr.Modulus())
+}
+
+func subMod(a, b *big.Int) *big.Int {
+	r := new(big.Int).Sub(a, b)
+	return r.Mod(r, fr.Modulus())
 }

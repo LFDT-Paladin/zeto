@@ -21,16 +21,18 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/LFDT-Paladin/smt/pkg/crypto"
-	"github.com/iden3/go-iden3-crypto/constants"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestNewSalt(t *testing.T) {
-	salt := crypto.NewSalt()
+	salt := NewSalt()
 	assert.NotNil(t, salt)
-	max := constants.Q
+	max, _ := new(big.Int).SetString("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16)
+	assert.Equal(t, max, FieldModulus())
+	assert.GreaterOrEqual(t, salt.Sign(), 0)
 	assert.Less(t, salt.Cmp(max), 0)
+	assert.True(t, IsFieldElement(salt))
+	assert.NotEqual(t, salt, NewSalt())
 }
 
 func TestNewEncryptionNonce(t *testing.T) {
@@ -133,9 +135,24 @@ func TestPublicKeyFromSeed(t *testing.T) {
 		0x17, 0xea, 0x7e, 0x69,
 		0xbf, 0x7b, 0x6e, 0x30,
 	}
+	seedCopy := append([]byte{}, seed...)
+	// the expected values come from publicKeyFromSeed() of the JS library
 	pubKey, err := PublicKeyFromSeed(seed)
 	assert.NoError(t, err)
 	assert.NotNil(t, pubKey)
-	assert.Equal(t, "15589970679295894726228874612642702147853131573633572775239786205658473744869", pubKey.X.String())
-	assert.Equal(t, "5617588691247570736924114591546951390779921867038937705485032087352958370040", pubKey.Y.String())
+	assert.Equal(t, "16281638006656249215581239457478346336576057856831113752381941214437224498692", pubKey.X.String())
+	assert.Equal(t, "6681360814363151080434441112449479320777542569968317133282498507826772274651", pubKey.Y.String())
+	assert.Equal(t, seedCopy, seed)
+
+	// every bit set: the largest private key a seed can give
+	for i := range seed {
+		seed[i] = 0xff
+	}
+	pubKey, err = PublicKeyFromSeed(seed)
+	assert.NoError(t, err)
+	assert.Equal(t, "32754475426664484416797753933521317810781035962329825891085098850359871203691", pubKey.X.String())
+	assert.Equal(t, "42833066198845177536429895012198792719393010422797888524420538495536367869684", pubKey.Y.String())
+
+	_, err = PublicKeyFromSeed(seed[:31])
+	assert.EqualError(t, err, "the seed must be 32 bytes, but got 31")
 }

@@ -32,8 +32,6 @@ export async function deployDependencies() {
     smtLib,
     poseidon2,
     poseidon3,
-    poseidon5,
-    poseidon6,
     zetoLockableLib,
   } = await ignition.deploy(zetoModule);
   return {
@@ -56,7 +54,7 @@ export async function deployDependencies() {
     ],
     libraries: withZetoLockableLib(
       zetoLockableLib,
-      smtLibraries({ smtLib, poseidon2, poseidon3, poseidon5, poseidon6 }),
+      smtLibraries({ smtLib, poseidon2, poseidon3 }),
     ),
   };
 }

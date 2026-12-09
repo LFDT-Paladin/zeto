@@ -15,16 +15,13 @@
 // limitations under the License.
 
 import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
-import { poseidonContract } from "circomlibjs";
-import { Artifact } from "hardhat/types";
 
 export const SmtLibModule = buildModule("SmtLib", (m) => {
-  const poseidon2 = m.library("Poseidon2", PoseidonArtifact(2));
-  const poseidon3 = m.library("Poseidon3", PoseidonArtifact(3));
-  const poseidon5 = m.library("Poseidon5", PoseidonArtifact(5));
-  const poseidon6 = m.library("Poseidon6", PoseidonArtifact(6));
+  // Poseidon over the BLS12-381 scalar field, for 2 and 3 inputs
+  const poseidon2 = m.library("PoseidonT3");
+  const poseidon3 = m.library("PoseidonT4");
   const smtLib = m.contract("SmtLib", []);
-  return { smtLib, poseidon2, poseidon3, poseidon5, poseidon6 };
+  return { smtLib, poseidon2, poseidon3 };
 });
 
 export const ZetoLockableLibModule = buildModule("ZetoLockableLib", (m) => {
@@ -77,19 +74,3 @@ export const BatchWithdrawVerifierModule = buildModule(
     return { verifier };
   },
 );
-
-function PoseidonArtifact(param: number): Artifact {
-  const abi = poseidonContract.generateABI(param);
-  const bytecode = poseidonContract.createCode(param);
-  const artifact: Artifact = {
-    _format: "hh-sol-artifact-1",
-    contractName: `Poseidon${param}`,
-    sourceName: "",
-    abi: abi,
-    bytecode: bytecode,
-    deployedBytecode: "", // "0x"-prefixed hex string
-    linkReferences: {},
-    deployedLinkReferences: {},
-  };
-  return artifact;
-}

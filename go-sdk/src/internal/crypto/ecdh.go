@@ -16,9 +16,13 @@
 
 package crypto
 
-import "github.com/iden3/go-iden3-crypto/babyjub"
-
-func GenerateECDHSharedSecret(privKey *babyjub.PrivateKey, pubKey *babyjub.PublicKey) *babyjub.Point {
-	privKeyForZkp := babyjub.SkToBigInt(privKey)
-	return babyjub.NewPoint().Mul(privKeyForZkp, pubKey.Point())
+// GenerateECDHSharedSecret returns the Diffie-Hellman shared secret between a
+// private key and another party's public key.
+func GenerateECDHSharedSecret(privKey *PrivateKey, pubKey *PublicKey) (*Point, error) {
+	p, err := pubKey.Point().toAffine()
+	if err != nil {
+		return nil, err
+	}
+	p.ScalarMultiplication(p, privKey.Scalar())
+	return fromAffine(p), nil
 }

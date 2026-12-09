@@ -38,15 +38,6 @@ interface IZetoConstants {
         address indexed submitter,
         bytes data
     );
-    event UTXOTransferWithEncryptedValues(
-        uint256[] inputs,
-        uint256[] outputs,
-        uint256 encryptionNonce,
-        uint256[2] ecdhPublicKey,
-        uint256[] encryptedValues,
-        address indexed submitter,
-        bytes data
-    );
     event UTXOTransferWithMlkemEncryptedValues(
         uint256[] inputs,
         uint256[] outputs,

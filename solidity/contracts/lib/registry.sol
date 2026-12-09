@@ -17,8 +17,9 @@ pragma solidity ^0.8.27;
 
 import {Ownable2StepUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol";
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
-import {PoseidonHasher} from "@iden3/contracts/contracts/lib/hash/PoseidonHasher.sol";
-import {PoseidonUnit2L, PoseidonUnit3L} from "@iden3/contracts/contracts/lib/Poseidon.sol";
+import {PoseidonHasher} from "./hash/poseidon_hasher.sol";
+import {PoseidonT3} from "./hash/poseidon_t3.sol";
+import {PoseidonT4} from "./hash/poseidon_t4.sol";
 import {MAX_SMT_DEPTH} from "./interfaces/IZeto.sol";
 import {IZetoKyc} from "./interfaces/IZetoKyc.sol";
 
@@ -114,15 +115,15 @@ abstract contract Registry is Ownable2StepUpgradeable, IZetoKyc {
     function _getIdentitiesLeafNodeHash(
         uint256[2] calldata publicKey
     ) internal pure returns (uint256) {
-        return PoseidonUnit2L.poseidon(publicKey);
+        return PoseidonT3.poseidon(publicKey);
     }
 
     function _getIdentitiesLeafNodeKey(
         uint256[2] calldata publicKey
     ) internal pure returns (uint256) {
-        uint256 nodeHash = PoseidonUnit2L.poseidon(publicKey);
+        uint256 nodeHash = PoseidonT3.poseidon(publicKey);
         uint256[3] memory params = [nodeHash, nodeHash, uint256(1)];
-        return PoseidonUnit3L.poseidon(params);
+        return PoseidonT4.poseidon(params);
     }
 }
 

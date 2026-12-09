@@ -24,4 +24,10 @@ const negG2 = (p) => [p[0], [neg(p[1][0]), neg(p[1][1])]];
 // A (G1) || B (G2) || C (G1): the 512-byte proof the generated verifier takes.
 const encodeProof = (proof) => '0x' + encodeG1(proof.pi_a) + encodeG2(proof.pi_b) + encodeG1(proof.pi_c);
 
-module.exports = { Q, encodeG1, encodeG2, negG1, negG2, encodeProof };
+// The same eight base field elements at 48 bytes each: the 384-byte proof that
+// the Zeto flavour of the verifier takes (see gen_verifier.js --zeto).
+const fp48 = (v) => fp(v).slice(32);
+const encodePackedProof = (proof) =>
+  '0x' + [proof.pi_a[0], proof.pi_a[1], ...proof.pi_b[0], ...proof.pi_b[1], proof.pi_c[0], proof.pi_c[1]].map(fp48).join('');
+
+module.exports = { Q, encodeG1, encodeG2, negG1, negG2, encodeProof, encodePackedProof };

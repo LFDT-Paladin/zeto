@@ -22,7 +22,7 @@ const {
   genKeypair,
   genEcdhSharedKey,
   stringifyBigInts,
-} = require("maci-crypto");
+} = require("../../index.js");
 const { poseidonEncrypt, poseidonDecrypt } = require("../../lib/util.js");
 
 describe("Encryption circuit tests", () => {
@@ -31,7 +31,7 @@ describe("Encryption circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(join(__dirname, "../circuits/encrypt.circom"));
+    circuit = await wasm_tester(join(__dirname, "../circuits/encrypt.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     senderPrivKey = keypair.privKey;

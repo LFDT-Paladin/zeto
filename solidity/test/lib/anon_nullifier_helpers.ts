@@ -40,7 +40,7 @@ export async function prepareProof(
   ) as BigNumberish[];
   const outputValues = outputs.map((output) => BigInt(output.value || 0n));
   const outputOwnerPublicKeys: BigNumberish[][] = owners.map(
-    (owner) => owner.babyJubPublicKey,
+    (owner) => owner.publicKey,
   ) as BigNumberish[][];
 
   const startWitnessCalculation = Date.now();
@@ -83,7 +83,7 @@ export async function prepareProof(
 /** ABI encoding for nullifier transfer proofs: root prefix + Groth16 tuple. */
 export function encodeToBytes(root: any, proof: any) {
   return new AbiCoder().encode(
-    ["uint256 root", "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["uint256 root", "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [root, proof],
   );
 }

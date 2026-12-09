@@ -15,7 +15,7 @@
 // limitations under the License.
 pragma circom 2.2.2;
 
-include "../node_modules/circomlib/circuits/poseidon.circom";
+include "./primitives/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 include "./check-smt-proof.circom";
 

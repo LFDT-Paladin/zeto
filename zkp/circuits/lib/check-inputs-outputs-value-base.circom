@@ -17,7 +17,7 @@ pragma circom 2.2.2;
 
 include "./check-positive.circom";
 include "./check-hashes.circom";
-include "../node_modules/circomlib/circuits/babyjub.circom";
+include "./primitives/jubjub.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 // CheckInputsOutputsValue is a circuit that checks the sum of the input values
@@ -34,8 +34,7 @@ template CheckInputsOutputsValue(nInputs, nOutputs) {
   signal input inputCommitments[nInputs];
   signal input inputValues[nInputs];
   signal input inputSalts[nInputs];
-  // must be properly hashed and trimmed to be compatible with the BabyJub curve.
-  // Reference: https://github.com/iden3/circomlib/blob/master/test/babyjub.js#L103
+  // a scalar below the order of the prime subgroup of the Jubjub curve
   signal input inputOwnerPrivateKey;
   signal input outputCommitments[nOutputs];
   signal input outputValues[nOutputs];
@@ -48,7 +47,7 @@ template CheckInputsOutputsValue(nInputs, nOutputs) {
   // the sender really owns the private key for the input
   // UTXOs
   var inputOwnerPubKeyAx, inputOwnerPubKeyAy;
-  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) = BabyPbk()(in <== inputOwnerPrivateKey);
+  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) = JubjubPbk()(in <== inputOwnerPrivateKey);
 
   CheckPositive(nOutputs)(outputValues <== outputValues);
 

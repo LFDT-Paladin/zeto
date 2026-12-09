@@ -16,8 +16,8 @@
 
 const { expect } = require("chai");
 const { groth16 } = require("snarkjs");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
-const { Merkletree, InMemoryDB, str2Bytes } = require("@iden3/js-merkletree");
+const { genKeypair, formatPrivKey } = require("../index.js");
+const { Merkletree, InMemoryDB, str2Bytes } = require("../index.js");
 const { Poseidon, newSalt, loadCircuit } = require("../index.js");
 const { loadProvingKeys } = require("./utils.js");
 
@@ -37,7 +37,7 @@ describe("withdraw circuit tests", () => {
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     // initialize the local storage for Alice to manage her UTXOs in the Spart Merkle Tree
     const storage1 = new InMemoryDB(str2Bytes(""));
@@ -49,7 +49,7 @@ describe("withdraw circuit tests", () => {
     const outputValues = [35];
 
     // create two input UTXOs, each has their own salt, but same owner
-    const senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    const senderPrivateKey = formatPrivKey(Alice.privKey);
     const salt1 = newSalt();
     const input1 = poseidonHash([
       BigInt(inputValues[0]),

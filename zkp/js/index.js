@@ -16,7 +16,10 @@
 
 const path = require('path');
 const { readFileSync } = require('fs');
-const Poseidon = require('poseidon-lite');
+const Poseidon = require('./lib/poseidon.js');
+const jubjub = require('./lib/jubjub.js');
+const { genPrivKey, genPubKey, genKeypair, formatPrivKey, genEcdhSharedKey, stringifyBigInts } = require('./lib/keys.js');
+const { Merkletree, InMemoryDB, Hash, ZERO_HASH, str2Bytes } = require('./lib/smt.js');
 const {
   newSalt,
   newEncryptionNonce,
@@ -47,6 +50,18 @@ function loadCircuit(type) {
 module.exports = {
   loadCircuit,
   Poseidon,
+  jubjub,
+  genPrivKey,
+  genPubKey,
+  genKeypair,
+  formatPrivKey,
+  genEcdhSharedKey,
+  stringifyBigInts,
+  Merkletree,
+  InMemoryDB,
+  Hash,
+  ZERO_HASH,
+  str2Bytes,
   newSalt,
   newEncryptionNonce,
   tokenUriHash,

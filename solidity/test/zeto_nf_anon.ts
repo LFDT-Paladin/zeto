@@ -26,7 +26,7 @@ import {
 import { expect } from "chai";
 import { loadCircuit, tokenUriHash, encodeProof } from "zeto-js";
 import { groth16 } from "snarkjs";
-import { formatPrivKeyForBabyJub, stringifyBigInts } from "maci-crypto";
+import { formatPrivKey, stringifyBigInts } from "zeto-js";
 import {
   User,
   UTXO,
@@ -939,9 +939,9 @@ async function prepareProof(
   const inputSalt = input.salt;
   const outputCommitment: BigNumberish = output.hash as BigNumberish;
   const outputOwnerPublicKey: [BigNumberish, BigNumberish] =
-    to.babyJubPublicKey as [BigNumberish, BigNumberish];
+    to.publicKey as [BigNumberish, BigNumberish];
   const otherInputs = stringifyBigInts({
-    inputOwnerPrivateKey: formatPrivKeyForBabyJub(signer.babyJubPrivateKey),
+    inputOwnerPrivateKey: formatPrivKey(signer.privateKey),
   });
 
   const startWitnessCalculation = Date.now();
@@ -979,7 +979,7 @@ async function prepareProof(
 
 function encodeToBytes(proof: any) {
   return new AbiCoder().encode(
-    ["tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [proof],
   );
 }

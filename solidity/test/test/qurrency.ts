@@ -18,7 +18,7 @@ import { ethers, ignition, network } from "hardhat";
 import { BigNumberish, ContractTransactionReceipt } from "ethers";
 import crypto from "crypto";
 import { groth16 } from "snarkjs";
-import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
+import { Merkletree, InMemoryDB, str2Bytes } from "zeto-js";
 import {
   loadCircuit,
   encodeProof,
@@ -90,8 +90,8 @@ describe("Test Qurrency verifier", function () {
     const outputValues = [utxo3.value, utxo4.value];
     const outputSalts = [utxo3.salt, utxo4.salt];
     const outputOwnerPublicKeys = [
-      Bob.babyJubPublicKey,
-      Alice.babyJubPublicKey,
+      Bob.publicKey,
+      Alice.publicKey,
     ];
 
     const randomness = crypto.randomBytes(32);

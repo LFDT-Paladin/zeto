@@ -274,8 +274,8 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
         const hash = poseidonHash([
           BigInt(receivedValue),
           receivedSalt,
-          outputOwners[i].babyJubPublicKey[0],
-          outputOwners[i].babyJubPublicKey[1],
+          outputOwners[i].publicKey[0],
+          outputOwners[i].publicKey[1],
         ]);
         expect(incomingUTXOs[i]).to.equal(hash);
       }
@@ -362,8 +362,8 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
     const hash = poseidonHash([
       BigInt(receivedValue),
       receivedSalt,
-      Bob.babyJubPublicKey[0],
-      Bob.babyJubPublicKey[1],
+      Bob.publicKey[0],
+      Bob.publicKey[1],
     ]);
     expect(incomingUTXOs[0]).to.equal(hash);
 
@@ -435,8 +435,8 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
     const hash = poseidonHash([
       BigInt(receivedValue),
       receivedSalt,
-      Bob.babyJubPublicKey[0],
-      Bob.babyJubPublicKey[1],
+      Bob.publicKey[0],
+      Bob.publicKey[1],
     ]);
     expect(incomingUTXOs[0]).to.equal(hash);
   });

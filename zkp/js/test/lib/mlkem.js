@@ -27,7 +27,7 @@ describe('mlkem circuit tests', () => {
 
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, '../circuits/mlkem.circom'));
+    circuit = await wasm_tester(join(__dirname, '../circuits/mlkem.circom'), { prime: "bls12381" });
   });
 
   it('should generate the right ciphertext as 25 254-bit signals and used to recover the shared secret', async () => {

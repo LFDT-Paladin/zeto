@@ -25,7 +25,7 @@ describe("mlkem protocol G(m || H(ek)) circuit tests", () => {
 
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, "../circuits/mlkem_g.circom"));
+    circuit = await wasm_tester(join(__dirname, "../circuits/mlkem_g.circom"), { prime: "bls12381" });
   });
 
   it("verify the hash of the public key in the circuit is properly set", async () => {

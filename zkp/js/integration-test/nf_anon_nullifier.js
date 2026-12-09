@@ -16,13 +16,13 @@
 
 const { expect } = require("chai");
 const { groth16 } = require("snarkjs");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
   ZERO_HASH,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 const { Poseidon, newSalt, tokenUriHash, loadCircuit } = require("../index.js");
 const { loadProvingKeys } = require("./utils.js");
 
@@ -46,7 +46,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity using n
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;

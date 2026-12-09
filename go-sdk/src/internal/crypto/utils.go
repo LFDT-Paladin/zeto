@@ -19,10 +19,6 @@ package crypto
 import (
 	"fmt"
 	"math/big"
-
-	"github.com/LFDT-Paladin/smt/pkg/crypto"
-	"github.com/iden3/go-iden3-crypto/babyjub"
-	"github.com/iden3/go-iden3-crypto/utils"
 )
 
 const TWO_POW_128 = "340282366920938463463374607431768211456"
@@ -31,7 +27,7 @@ func NewEncryptionNonce() *big.Int {
 	// per https://drive.google.com/file/d/1EVrP3DzoGbmzkRmYnyEDcIQcXVU7GlOd/view
 	// the encrpition nonce should be in the range [0, 2^128)
 	max, _ := new(big.Int).SetString(TWO_POW_128, 10)
-	return crypto.NewRandomNumberInRange(max)
+	return newRandomNumberInRange(max)
 }
 
 func BytesToBits(data []byte) []uint8 {
@@ -90,20 +86,19 @@ func RecoverMlkemCiphertextBytes(ciphertextStrs []string) ([]byte, error) {
 // and then used to generate a valid EC point.
 // This is based on https://datatracker.ietf.org/doc/html/rfc8032#page-13,
 // but the SHA-512 step is skipped.
-func PublicKeyFromSeed(seed []byte) (*babyjub.Point, error) {
-	trimmed := seed[:]
-	trimmed[0] = trimmed[0] & 0xf8
-	trimmed[31] = trimmed[31] & 0x7f
-	trimmed[31] = trimmed[31] | 0x40
-	ssBits := BytesToBits(trimmed)[3:]
-	ssBits = append(ssBits, []uint8{0, 0, 0}...) // pad to 256 bits
-	ssTrimmedBytes, err := BitsToBytes(ssBits)
-	if err != nil {
-		return nil, fmt.Errorf("failed to convert bits to bytes: %w", err)
+// PublicKeyFromSeed derives a public key from a 32-byte seed, as the
+// PublicKeyFromSeed circuit template does: the private key is the number made
+// of bits 3 to 253 of the seed, in the little-endian bit order, which is
+// always below the order of the curve's subgroup.
+func PublicKeyFromSeed(seed []byte) (*PublicKey, error) {
+	if len(seed) != 32 {
+		return nil, fmt.Errorf("the seed must be 32 bytes, but got %d", len(seed))
 	}
-	ssBigInt := utils.SetBigIntFromLEBytes(new(big.Int), ssTrimmedBytes)
-	ssPoint := babyjub.NewPoint().Mul(ssBigInt, babyjub.B8)
-	return ssPoint, nil
+	scalar := new(big.Int)
+	for i, bit := range BytesToBits(seed)[3:254] {
+		scalar.SetBit(scalar, i, uint(bit))
+	}
+	return PublicKeyFromScalar(scalar)
 }
 
 func reverseSlice(s []byte) {

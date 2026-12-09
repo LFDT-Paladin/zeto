@@ -25,7 +25,7 @@ describe("PublicKeyFromSeed circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(join(__dirname, "../circuits/pubkey.circom"));
+    circuit = await wasm_tester(join(__dirname, "../circuits/pubkey.circom"), { prime: "bls12381" });
   });
 
   it("should generate a public key", async () => {

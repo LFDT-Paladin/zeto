@@ -18,9 +18,9 @@ const { expect } = require("chai");
 const { groth16 } = require("snarkjs");
 const {
   genKeypair,
-  formatPrivKeyForBabyJub,
+  formatPrivKey,
   stringifyBigInts,
-} = require("maci-crypto");
+} = require("../index.js");
 const { Poseidon, newSalt, loadCircuit } = require("../index.js");
 const { loadProvingKeys } = require("./utils.js");
 
@@ -74,7 +74,7 @@ describe("main circuit tests for Zeto fungible tokens with anonymity without enc
     const outputCommitments = [output1, 0n];
 
     const otherInputs = stringifyBigInts({
-      inputOwnerPrivateKey: formatPrivKeyForBabyJub(sender.privKey),
+      inputOwnerPrivateKey: formatPrivKey(sender.privKey),
     });
 
     const startTime = Date.now();

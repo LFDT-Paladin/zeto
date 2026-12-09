@@ -26,7 +26,7 @@ describe("kpke_enc circuit tests", () => {
 
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(join(__dirname, "../circuits/kpke_enc.circom"));
+    circuit = await wasm_tester(join(__dirname, "../circuits/kpke_enc.circom"), { prime: "bls12381" });
   });
 
   it("should generate the right 6144 bits (768 bytes) as output", async () => {

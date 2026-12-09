@@ -36,7 +36,7 @@ import {
 } from "zeto-js";
 import testKeyPair from "zeto-js/lib/testKeypair.js";
 import { groth16 } from "snarkjs";
-import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
+import { Merkletree, InMemoryDB, str2Bytes } from "zeto-js";
 import {
   UTXO,
   User,
@@ -193,8 +193,8 @@ describe(
         const hash = Poseidon.poseidon4([
           BigInt(receivedValue),
           receivedSalt,
-          outputOwners[i].babyJubPublicKey[0],
-          outputOwners[i].babyJubPublicKey[1],
+          outputOwners[i].publicKey[0],
+          outputOwners[i].publicKey[1],
         ]);
         expect(incomingUTXOs[i]).to.equal(hash);
         await smtAlice.add(incomingUTXOs[i], incomingUTXOs[i]);
@@ -389,8 +389,8 @@ describe(
       const hash = Poseidon.poseidon4([
         BigInt(receivedValue),
         receivedSalt,
-        Bob.babyJubPublicKey[0],
-        Bob.babyJubPublicKey[1],
+        Bob.publicKey[0],
+        Bob.publicKey[1],
       ]);
       expect(incomingUTXOs[0]).to.equal(hash);
 
@@ -424,8 +424,8 @@ describe(
         encryptionNonce,
         14,
       );
-      expect(plainText[0]).to.equal(Alice.babyJubPublicKey[0]);
-      expect(plainText[1]).to.equal(Alice.babyJubPublicKey[1]);
+      expect(plainText[0]).to.equal(Alice.publicKey[0]);
+      expect(plainText[1]).to.equal(Alice.publicKey[1]);
       expect(plainText[2]).to.equal(BigInt(utxo1.value!));
       expect(plainText[3]).to.equal(utxo1.salt!);
     });
@@ -730,7 +730,7 @@ async function prepareProof(
   ) as BigNumberish[];
   const outputValues = outputs.map((output) => BigInt(output.value || 0n));
   const outputOwnerPublicKeys: BigNumberish[][] = owners.map(
-    (owner) => owner.babyJubPublicKey,
+    (owner) => owner.publicKey,
   ) as BigNumberish[][];
 
   const randomness = crypto.randomBytes(32);
@@ -799,7 +799,7 @@ function encodeToBytes(
       "uint256 encryptionNonce",
       "uint256[] encryptedValues",
       "uint256[25] encapsulatedSharedSecret",
-      "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)",
+      "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)",
     ],
     [root, encryptionNonce, encryptedValues, encapsulatedSharedSecret, proof],
   );

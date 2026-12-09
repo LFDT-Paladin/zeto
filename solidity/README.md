@@ -63,7 +63,7 @@ Scripts deploy the token named by **`ZETO_NAME`** (see `scripts/tokens.json` / I
 Deploys the implementation plus an ERC1967 proxy and runs `initialize`. Suitable when you want upgradeability via OpenZeppelin’s UUPS pattern.
 
 ```console
-export ZETO_NAME=Zeto_AnonEncNullifier
+export ZETO_NAME=Zeto_AnonNullifier
 npx hardhat run scripts/deploy_upgradeable.ts
 ```
 
@@ -72,7 +72,7 @@ Background: [Transparent vs UUPS proxies](https://docs.openzeppelin.com/contract
 ### Cloneable / factory workflow
 
 ```console
-export ZETO_NAME=Zeto_AnonEncNullifier
+export ZETO_NAME=Zeto_AnonNullifier
 npx hardhat run scripts/deploy_cloneable.ts
 ```
 

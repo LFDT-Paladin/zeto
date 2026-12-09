@@ -21,8 +21,8 @@ import {
 } from "ethers";
 import {
   genKeypair,
-  formatPrivKeyForBabyJub,
-} from "maci-crypto";
+  formatPrivKey,
+} from "zeto-js";
 import { Logger, ILogObj } from "tslog";
 const logLevel = process.env.LOG_LEVEL || "3";
 export const logger: Logger<ILogObj> = new Logger({ name: "e2e", minLevel: parseInt(logLevel) });
@@ -46,20 +46,20 @@ export const ZERO_UTXO: UTXO = { hash: 0n };
 export interface User {
   signer: Signer;
   ethAddress: string;
-  babyJubPrivateKey: bigint;
-  babyJubPublicKey: bigint[];
+  privateKey: bigint;
+  publicKey: bigint[];
   formattedPrivateKey: bigint;
 }
 
 export async function newUser(signer: Signer) {
   const { privKey, pubKey } = genKeypair();
-  const formattedPrivateKey = formatPrivKeyForBabyJub(privKey);
+  const formattedPrivateKey = formatPrivKey(privKey);
 
   return {
     signer,
     ethAddress: await signer.getAddress(),
-    babyJubPrivateKey: privKey,
-    babyJubPublicKey: pubKey,
+    privateKey: privKey,
+    publicKey: pubKey,
     formattedPrivateKey,
   };
 }
@@ -69,8 +69,8 @@ export function newUTXO(value: number, owner: User, salt?: bigint): UTXO {
   const hash = poseidonHash4([
     BigInt(value),
     salt,
-    owner.babyJubPublicKey[0],
-    owner.babyJubPublicKey[1],
+    owner.publicKey[0],
+    owner.publicKey[1],
   ]);
   return { value, hash, salt };
 }
@@ -86,8 +86,8 @@ export function newAssetUTXO(
     BigInt(tokenId),
     tokenUriHash(uri),
     salt,
-    owner.babyJubPublicKey[0],
-    owner.babyJubPublicKey[1],
+    owner.publicKey[0],
+    owner.publicKey[1],
   ]);
   return { tokenId, uri, hash, salt };
 }
@@ -204,15 +204,6 @@ export function parseUTXOEvents(
         outputs: event?.args.outputs,
         submitter: event?.args.submitter,
       };
-    } else if (event?.name === "UTXOTransferWithEncryptedValues") {
-      e = {
-        inputs: event?.args.inputs,
-        outputs: event?.args.outputs,
-        encryptedValues: event?.args.encryptedValues,
-        encryptionNonce: event?.args.encryptionNonce,
-        submitter: event?.args.submitter,
-        ecdhPublicKey: event?.args.ecdhPublicKey,
-      };
     } else if (event?.name === "UTXOTransferWithMlkemEncryptedValues") {
       e = {
         inputs: event?.args.inputs,
@@ -221,16 +212,6 @@ export function parseUTXOEvents(
         encryptionNonce: event?.args.encryptionNonce,
         submitter: event?.args.submitter,
         encapsulatedSharedSecret: event?.args.encapsulatedSharedSecret,
-      };
-    } else if (event?.name === "UTXOTransferNonRepudiation") {
-      e = {
-        inputs: event?.args.inputs,
-        outputs: event?.args.outputs,
-        encryptedValuesForReceiver: event?.args.encryptedValuesForReceiver,
-        encryptedValuesForAuthority: event?.args.encryptedValuesForAuthority,
-        encryptionNonce: event?.args.encryptionNonce,
-        submitter: event?.args.submitter,
-        ecdhPublicKey: event?.args.ecdhPublicKey,
       };
     } else if (event?.name === "UTXOMint") {
       e = {

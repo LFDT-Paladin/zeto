@@ -18,7 +18,7 @@ const { expect } = require("chai");
 const { readFileSync } = require("fs");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair } = require("maci-crypto");
+const { genKeypair } = require("../../index.js");
 const { Poseidon, newSalt, tokenUriHash } = require("../../index.js");
 
 const poseidonHash = Poseidon.poseidon5;
@@ -31,9 +31,7 @@ describe("check-hashes-tokenid-uri circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../circuits/check-hashes-tokenid-uri.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../circuits/check-hashes-tokenid-uri.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
@@ -118,7 +116,7 @@ describe("check-hashes-tokenid-uri circuit tests", () => {
     }
     // console.log(error);
     expect(error).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_76 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 });

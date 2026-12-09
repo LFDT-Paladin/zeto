@@ -3,9 +3,7 @@ keys := $(patsubst circuits/%.circom,proving-keys/%-vkey.json,$(circuits))
 ptau_files := $(addsuffix .ptau,$(addprefix ptau/powersOfTau28_hez_final_,11 12 13 14 15 16))
 
 ptau_size__anon := 12
-ptau_size__anon_enc := 13
 ptau_size__anon_nullifier := 16
-ptau_size__anon_enc_nullifier := 16
 ptau_size__check_nullifiers := 11
 ptau_size__nf_anon := 11
 ptau_size__nf_anon_nullifier := 15

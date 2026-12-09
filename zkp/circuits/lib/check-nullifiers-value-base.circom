@@ -37,8 +37,7 @@ template CheckNullifiersInputsOutputsValue(nInputs, nOutputs, nSMTLevels) {
   signal input inputCommitments[nInputs];
   signal input inputValues[nInputs];
   signal input inputSalts[nInputs];
-  // must be properly hashed and trimmed to be compatible with the BabyJub curve.
-  // Reference: https://github.com/iden3/circomlib/blob/master/test/babyjub.js#L103
+  // a scalar below the order of the prime subgroup of the Jubjub curve
   signal input inputOwnerPrivateKey;
   signal input root;
   signal input merkleProof[nInputs][nSMTLevels];
@@ -54,7 +53,7 @@ template CheckNullifiersInputsOutputsValue(nInputs, nOutputs, nSMTLevels) {
   // the sender really owns the private key for the input
   // UTXOs
   var inputOwnerPubKeyAx, inputOwnerPubKeyAy;
-  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) = BabyPbk()(in <== inputOwnerPrivateKey);
+  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) = JubjubPbk()(in <== inputOwnerPrivateKey);
 
   CheckPositive(nOutputs)(outputValues <== outputValues);
 

@@ -16,7 +16,7 @@
 pragma solidity ^0.8.27;
 
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
-import {PoseidonUnit3L} from "@iden3/contracts/contracts/lib/Poseidon.sol";
+import {PoseidonT4} from "../lib/hash/poseidon_t4.sol";
 
 /// @title TestSmt
 /// @notice Standalone harness for poking at the {SmtLib} sparse Merkle tree
@@ -60,6 +60,6 @@ contract TestSmt {
         uint256 value
     ) internal pure returns (uint256) {
         uint256[3] memory params = [index, value, uint256(1)];
-        return PoseidonUnit3L.poseidon(params);
+        return PoseidonT4.poseidon(params);
     }
 }

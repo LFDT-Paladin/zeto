@@ -20,7 +20,7 @@ include "../lib/check-hashes.circom";
 include "../lib/check-sum.circom";
 include "../lib/check-nullifiers.circom";
 include "../lib/check-smt-proof.circom";
-include "../node_modules/circomlib/circuits/babyjub.circom";
+include "../lib/primitives/jubjub.circom";
 
 // This version of the circuit performs the following operations:
 // - derive the sender's public key from the sender's private key
@@ -33,8 +33,7 @@ template Zeto(nInputs, nOutputs, nSMTLevels) {
   signal input inputCommitments[nInputs];
   signal input inputValues[nInputs];
   signal input inputSalts[nInputs];
-  // must be properly hashed and trimmed to be compatible with the BabyJub curve.
-  // Reference: https://github.com/iden3/circomlib/blob/master/test/babyjub.js#L103
+  // a scalar below the order of the prime subgroup of the Jubjub curve
   signal input inputOwnerPrivateKey;
   // values for the SMT leaf nodes, with the index being the input commitments
   signal input smtNodeValues[nInputs];
@@ -52,7 +51,7 @@ template Zeto(nInputs, nOutputs, nSMTLevels) {
   // the sender really owns the private key for the input
   // UTXOs
   signal output inputOwnerPubKeyAx, inputOwnerPubKeyAy;
-  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) <== BabyPbk()(in <== inputOwnerPrivateKey);
+  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) <== JubjubPbk()(in <== inputOwnerPrivateKey);
 
   CheckPositive(nOutputs)(outputValues <== outputValues);
 

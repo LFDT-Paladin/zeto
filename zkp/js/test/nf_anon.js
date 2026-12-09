@@ -19,9 +19,9 @@ const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
 const {
   genKeypair,
-  formatPrivKeyForBabyJub,
+  formatPrivKey,
   stringifyBigInts,
-} = require("maci-crypto");
+} = require("../index.js");
 const { Poseidon, newSalt, tokenUriHash } = require("../index.js");
 
 const poseidonHash = Poseidon.poseidon5;
@@ -35,9 +35,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/nf_anon.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/nf_anon.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
@@ -73,7 +71,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
     const outputCommitments = [output1];
 
     const otherInputs = stringifyBigInts({
-      inputOwnerPrivateKey: formatPrivKeyForBabyJub(sender.privKey),
+      inputOwnerPrivateKey: formatPrivKey(sender.privKey),
     });
 
     const witness = await circuit.calculateWitness(
@@ -132,7 +130,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
     const outputCommitments = [output1];
 
     const otherInputs = stringifyBigInts({
-      inputOwnerPrivateKey: formatPrivKeyForBabyJub(sender.privKey),
+      inputOwnerPrivateKey: formatPrivKey(sender.privKey),
     });
 
     let error;
@@ -154,9 +152,9 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template Zeto_89 line: 53/);
+    expect(error).to.match(/Error in template Zeto_\d+ line: 51/);
     expect(error).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_88 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 
@@ -188,7 +186,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
     const outputCommitments = [output1];
 
     const otherInputs = stringifyBigInts({
-      inputOwnerPrivateKey: formatPrivKeyForBabyJub(sender.privKey),
+      inputOwnerPrivateKey: formatPrivKey(sender.privKey),
     });
 
     let error;
@@ -210,9 +208,9 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template Zeto_89 line: 53/);
+    expect(error).to.match(/Error in template Zeto_\d+ line: 51/);
     expect(error).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_88 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 });

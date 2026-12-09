@@ -14,15 +14,15 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-const { genRandomSalt } = require('maci-crypto');
-const { poseidon4: poseidon, poseidon2 } = require('poseidon-lite');
+const { poseidon4: poseidon, poseidon2, R } = require('./poseidon');
+const jubjub = require('./jubjub');
 const { solidityPackedKeccak256 } = require('ethers');
 const { createHash, randomBytes } = require('crypto');
-const { Base8, mulPointEscalar } = require('@zk-kit/baby-jubjub');
-const ff = require('ffjavascript');
 
+// a random element of the scalar field
 function newSalt() {
-  return genRandomSalt();
+  // 48 random bytes make the bias of the reduction negligible
+  return BigInt('0x' + randomBytes(48).toString('hex')) % R;
 }
 
 // per the encryption scheme in ../circuits/lib/encrypt.circom,
@@ -34,8 +34,8 @@ function newEncryptionNonce() {
 }
 
 const two128 = BigInt('340282366920938463463374607431768211456');
-// Field modulus for BN254
-const F = BigInt('21888242871839275222246405745257275088548364400416034343698204186575808495617');
+// Modulus of the scalar field of BLS12-381, the field the circuits work in
+const F = R;
 
 // Implements the encryption and decryption functions using Poseidon hash
 // as described: https://drive.google.com/file/d/1EVrP3DzoGbmzkRmYnyEDcIQcXVU7GlOd/view
@@ -167,31 +167,28 @@ function validateInputs(msg, key, nonce, length) {
   }
 }
 
-// convert the proof json to the format that the Solidity verifier expects
+// The two 32-byte words of a base field element of BLS12-381 in the encoding
+// of the EIP-2537 precompiles: 64 bytes big-endian, of which the top 16 are zero.
+function fpWords(v) {
+  const n = BigInt(v);
+  return [(n >> 256n).toString(), (n & ((1n << 256n) - 1n)).toString()];
+}
+
+// convert the proof json to the format that the Solidity verifier expects:
+// pA and pC are G1 points (x, y), pB is a G2 point (x.c0, x.c1, y.c0, y.c1),
+// with every coordinate taking two words.
 function encodeProof(proofJson) {
   const proof = {
-    pA: [proofJson.pi_a[0], proofJson.pi_a[1]],
-    pB: [
-      [proofJson.pi_b[0][1], proofJson.pi_b[0][0]],
-      [proofJson.pi_b[1][1], proofJson.pi_b[1][0]],
-    ],
-    pC: [proofJson.pi_c[0], proofJson.pi_c[1]],
+    pA: [...fpWords(proofJson.pi_a[0]), ...fpWords(proofJson.pi_a[1])],
+    pB: [...fpWords(proofJson.pi_b[0][0]), ...fpWords(proofJson.pi_b[0][1]), ...fpWords(proofJson.pi_b[1][0]), ...fpWords(proofJson.pi_b[1][1])],
+    pC: [...fpWords(proofJson.pi_c[0]), ...fpWords(proofJson.pi_c[1])],
   };
   return proof;
 }
 
 function getProofHash(encodedProof) {
-  const flat = [
-    BigInt(encodedProof.pA[0]),
-    BigInt(encodedProof.pA[1]),
-    BigInt(encodedProof.pB[0][0]),
-    BigInt(encodedProof.pB[0][1]),
-    BigInt(encodedProof.pB[1][0]),
-    BigInt(encodedProof.pB[1][1]),
-    BigInt(encodedProof.pC[0]),
-    BigInt(encodedProof.pC[1]),
-  ];
-  const hash = solidityPackedKeccak256(['uint[8]'], [flat]);
+  const flat = [...encodedProof.pA, ...encodedProof.pB, ...encodedProof.pC].map(BigInt);
+  const hash = solidityPackedKeccak256(['uint256[16]'], [flat]);
   return hash;
 }
 
@@ -235,25 +232,17 @@ function bytesToBits(byteArray) {
   return bitArray;
 }
 
-// the seed is a 32-byte array, which is trimmed to fit the group order
-// and then used to generate a valid EC point.
-// This is based on https://datatracker.ietf.org/doc/html/rfc8032#page-13,
-// but the SHA-512 step is skipped.
+// Derives the public key from a 32-byte seed, as the PublicKeyFromSeed circuit
+// template does: the private key is the number made of bits 3 to 253 of the
+// seed, which is always below the order of the prime subgroup of Jubjub.
 function publicKeyFromSeed(seed) {
-  // perform the same operations in JS as in the circuit
-  // in order to trim the seed into the group order
-  seed[0] = seed[0] & 0xf8;
-  seed[31] = seed[31] & 0x7f;
-  seed[31] = seed[31] | 0x40;
-  let trim = bytesToBits(seed).slice(3);
-  const keyBytes = bitsToBytes(trim);
-  const privateKey = ff.utils.leBuff2int(Buffer.from(keyBytes));
-  const recoveredKey = mulPointEscalar(Base8, privateKey);
-  return recoveredKey;
+  const bits = bytesToBits(seed).slice(3, 254);
+  const privateKey = bits.reduce((acc, bit, i) => acc + (BigInt(bit) << BigInt(i)), 0n);
+  return jubjub.publicKey(privateKey);
 }
 
 // recovers the ciphertext, 768 bytes, from the circuit witness output
-// of 25 field elements, each 254 bits long
+// of 25 field elements, each at most 248 bits long
 function recoverMlKemCiphertextBytes(ciphertextAsNumbers) {
   const cBytes = [];
   for (let i = 0; i < 24; i++) {

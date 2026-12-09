@@ -26,9 +26,8 @@ import {Zeto_AnonNullifier} from "./zeto_anon_nullifier.sol";
 /// @notice Decimals: this token uses **4** decimals, inherited from
 ///         {ZetoCommon.decimals}. Indexers and UIs reading this contract
 ///         directly should treat balances accordingly.
-/// @dev Replaces the BabyJubjub-based ECDH envelope used by
-///      {Zeto_AnonEncNullifier} with an ML-KEM (post-quantum)
-///      key-encapsulation envelope. The proof carries the
+/// @dev Encrypts the output values for the receiver under an ML-KEM
+///      (post-quantum) key-encapsulation envelope. The proof carries the
 ///      `encapsulatedSharedSecret` (25 field elements -- the encoded
 ///      KEM ciphertext) alongside the encrypted output values; the
 ///      circuit asserts that the encrypted values were produced under

@@ -20,8 +20,8 @@ const crypto = require('crypto');
 const { MlKem512 } = require('mlkem');
 const { poseidonDecrypt } = require('../index.js');
 const { wasm: wasm_tester } = require('circom_tester');
-const { genKeypair, formatPrivKeyForBabyJub } = require('maci-crypto');
-const { Merkletree, InMemoryDB, str2Bytes, ZERO_HASH } = require('@iden3/js-merkletree');
+const { genKeypair, formatPrivKey } = require('../index.js');
+const { Merkletree, InMemoryDB, str2Bytes, ZERO_HASH } = require('../index.js');
 const { Poseidon, newSalt, newEncryptionNonce } = require('../index.js');
 const { bytesToBits, publicKeyFromSeed, recoverMlKemCiphertextBytes } = require('../lib/util.js');
 const { testKeyPair } = require('./lib/util.js');
@@ -40,12 +40,12 @@ describe('main circuit tests for Zeto fungible tokens with anonymity using nulli
   before(async function () {
     this.timeout(120000);
 
-    circuit = await wasm_tester(join(__dirname, '../../circuits/anon_nullifier_qurrency_transfer.circom'));
+    circuit = await wasm_tester(join(__dirname, '../../circuits/anon_nullifier_qurrency_transfer.circom'), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;
@@ -193,12 +193,12 @@ describe('batch circuit tests for Zeto fungible tokens with anonymity using null
   before(async function () {
     this.timeout(120000);
 
-    circuit = await wasm_tester(join(__dirname, '../../circuits/anon_nullifier_qurrency_transfer_batch.circom'));
+    circuit = await wasm_tester(join(__dirname, '../../circuits/anon_nullifier_qurrency_transfer_batch.circom'), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;

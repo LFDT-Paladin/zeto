@@ -16,28 +16,23 @@
 pragma circom 2.2.2;
 
 include "../node_modules/circomlib/circuits/bitify.circom";
-include "../node_modules/circomlib/circuits/babyjub.circom";
+include "./primitives/jubjub.circom";
 
 template PublicKeyFromSeed() {
-    // This template is used to derive the public key from the private key seed,
-    // by performing the hashing and trimming required to ensure the private key
-    // is compatible with the BabyJub curve.
+    // Derives a key pair from a 256-bit seed. The private key is the number
+    // made of bits 3 to 253 of the seed: 251 bits, which is always below the
+    // order of the prime subgroup of the Jubjub curve (a 252-bit number).
     signal input seed[256];
     signal output publicKey[2];
 
-    // trim the private key according to the BabyJub curve requirements
-    // https://github.com/iden3/circomlibjs/blob/main/src/eddsa.js#L29,
-    // without performing the SHA-512 step.
-    var privateKeyBits[253];
+    var privateKeyBits[251];
     for (var i = 0; i < 251; i++) {
         privateKeyBits[i] = seed[i + 3];
     }
-    privateKeyBits[251] = 1;
-    privateKeyBits[252] = 0;
 
-    var privateKey = Bits2Num(253)(privateKeyBits);
+    var privateKey = Bits2Num(251)(privateKeyBits);
     signal pubKeyAx, pubKeyAy;
-    (pubKeyAx, pubKeyAy) <== BabyPbk()(in <== privateKey);
+    (pubKeyAx, pubKeyAy) <== JubjubPbk()(in <== privateKey);
     publicKey[0] <== pubKeyAx;
     publicKey[1] <== pubKeyAy;
 }
