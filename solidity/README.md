@@ -84,6 +84,20 @@ For a single initialized deployment without the factory path, use **`deploy_upgr
 
 Cheap repeat deployments: OpenZeppelin [minimal proxies / Clones](https://docs.openzeppelin.com/contracts/5.x/api/utils#Clones).
 
+### Freeze-clawback token
+
+`Zeto_AnonEncNullifierKycNonRepudiationFreezeClawback` combines KYC, non-repudiation, a compliance freeze, and clawback. Every note commitment binds the owner's public key and the clawback authority's public key. It has no batch circuits, so the factory deploys it with `deployZetoNonBatchFungibleToken`, and its implementation also links the **`KycNonRepudiationFreezeClawbackCodec`** library.
+
+After deployment, the owner configures the token before it accepts proofs:
+
+1. `setERC20`: the ERC-20 that backs deposits and withdrawals.
+2. `setForcedTransferVerifier`: the verifier for `forcedTransfer`. It can be set only once.
+3. `setArbiter`: the arbiter's Baby Jubjub public key. Every proof encrypts the transaction's note secrets to it.
+4. `addClawbackAuthority`: the clawback authority's Baby Jubjub public key. Every proof also encrypts the note secrets to it, and its private key proves a `forcedTransfer`, which only the owner can submit. The key must lie in the prime-order subgroup; otherwise no transaction that creates a note can be proved. A later call rotates to a new key. New notes bind the new key, and a note bound to an earlier key stays spendable by its owner and seizable under that key's ID until the token owner retires the key with `retireClawbackAuthority`. Retirement is permanent: no key can seize a note bound to a retired key afterwards. A holder that the compliance status tree marks as frozen can spend such a note only after being unfrozen. `rotateAndRetireClawbackAuthority` adds a new key and retires the current one in a single call.
+5. `register` and `setComplianceRoot`: the KYC identities and the root of the compliance status tree.
+
+`deploy_upgradeable.ts` and `test/lib/deploy.ts` make the first two calls.
+
 ## Running tests
 
 ```console
