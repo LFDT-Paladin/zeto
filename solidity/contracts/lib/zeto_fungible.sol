@@ -112,8 +112,8 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
     }
 
     /**
-     * @dev the main function of the contract, which transfers values from one account (represented by Babyjubjub public keys)
-     *      to one or more receiver accounts (also represented by Babyjubjub public keys). One of the two nullifiers may be zero
+     * @dev the main function of the contract, which transfers values from one account (represented by Jubjub public keys)
+     *      to one or more receiver accounts (also represented by Jubjub public keys). One of the two nullifiers may be zero
      *      if the transaction only needs one UTXO to be spent. Equally one of the two outputs may be zero if the transaction
      *      only needs to create one new UTXO.
      *

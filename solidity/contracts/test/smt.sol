@@ -23,7 +23,7 @@ import {PoseidonT4} from "../lib/hash/poseidon_t4.sol";
 ///         library used by the nullifier-based Zeto storage. Not part of the
 ///         production tree; intended for unit tests that need to compare
 ///         on-chain SMT behavior against an off-chain reference (e.g. the
-///         js-merkletree library) without spinning up a full Zeto token.
+///         zeto-js Merkletree) without spinning up a full Zeto token.
 contract TestSmt {
     using SmtLib for SmtLib.Data;
 

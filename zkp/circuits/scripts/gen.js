@@ -106,7 +106,11 @@ const log = (circuit, message) => {
 // There is no public powers-of-tau ceremony for BLS12-381 in the snarkjs
 // format, so the PTAU files are generated locally, once, and kept in
 // PTAU_DOWNLOAD_PATH. They are named powersOfTau_bls12381_<power>.ptau.
-// The result is only good for testing: whoever runs this knows the secret.
+//
+// The files come from scripts/testptau, which derives the secrets from a public
+// seed: they are for testing only. A deployment must run its own ceremony
+// (snarkjs powersoftau new bls12381 / contribute / beacon / prepare phase2)
+// and place the result in PTAU_DOWNLOAD_PATH under the same name.
 const ensurePtau = async (ptau) => {
   const ptauFile = path.join(ptauDownload, `${ptau}.ptau`);
   if (compileOnly || fs.existsSync(ptauFile)) {
@@ -117,19 +121,15 @@ const ensurePtau = async (ptau) => {
     log(ptau, 'Cannot tell the size of the PTAU file from its name');
     process.exit(1);
   }
-  log(ptau, `PTAU file does not exist, generating a test one (2^${power}). This is slow for large sizes`);
-  const stage0 = path.join(ptauDownload, `${ptau}.0.tmp`);
-  const stage1 = path.join(ptauDownload, `${ptau}.1.tmp`);
+  log(ptau, `PTAU file does not exist, generating a test-only one (2^${power})`);
+  const tmpFile = `${ptauFile}.tmp`;
   try {
-    await execAsync(`npx snarkjs powersoftau new bls12381 ${power} ${stage0}`);
-    await execAsync(`npx snarkjs powersoftau contribute ${stage0} ${stage1} --name=test -e="test entropy, not secret"`);
-    await execAsync(`npx snarkjs powersoftau prepare phase2 ${stage1} ${ptauFile}`);
+    await execAsync(`go run . ${power} ${tmpFile}`, { cwd: path.join(__dirname, 'testptau') });
+    fs.renameSync(tmpFile, ptauFile);
   } catch (error) {
+    fs.rmSync(tmpFile, { force: true });
     log(ptau, `Failed to generate PTAU file: ${error}`);
     process.exit(1);
-  } finally {
-    fs.rmSync(stage0, { force: true });
-    fs.rmSync(stage1, { force: true });
   }
 };
 
@@ -179,6 +179,10 @@ const processCircuit = async (circuit, ptau, skipSolidityGeneration) => {
     if (pkErr) {
       log(circuit, 'test proving key generation error:\n' + pkErr);
     }
+  }
+  // snarkjs exits with 0 and leaves an empty file when the PTAU file is too small for the circuit
+  if (!fs.existsSync(zkeyOutput) || fs.statSync(zkeyOutput).size === 0) {
+    throw new Error(`[${circuit}] no proving key was generated with ${ptau}:\n${pkOut}`);
   }
   log(circuit, `Exporting verification key`);
   const { stdout: vkOut, stderr: vkErr } = await execAsync(`npx snarkjs zkey export verificationkey ${zkeyOutput} ${path.join(provingKeysRoot, `${circuit}-vkey.json`)}`);

@@ -1,4 +1,4 @@
-module github.com/LFDT-Paladin/zeto/poc/bls12-381/prover
+module github.com/LFDT-Paladin/zeto/zkp/circuits/scripts/ptau
 
 go 1.26.8
 

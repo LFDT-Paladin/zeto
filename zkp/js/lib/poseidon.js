@@ -18,7 +18,7 @@
 // with state [0, ...inputs] and the first state element as the hash. Same
 // construction as circomlib's Poseidon, with different constants and round numbers.
 
-const constants = require('./poseidon_constants.json');
+const constants = require("./poseidon_constants.json");
 
 const R = BigInt(constants.prime);
 const ROUNDS_F = constants.roundsF;
@@ -26,7 +26,7 @@ const INSTANCES = Object.fromEntries(
   Object.entries(constants.instances).map(([t, { roundsP, C, M }]) => [
     t,
     { roundsP, C: C.map(BigInt), M: M.map((row) => row.map(BigInt)) },
-  ])
+  ]),
 );
 
 const pow5 = (x) => {
@@ -38,7 +38,8 @@ const pow5 = (x) => {
 function permute(inputs, initialState = 0n) {
   const t = inputs.length + 1;
   const instance = INSTANCES[t];
-  if (!instance) throw new Error(`no Poseidon instance for ${inputs.length} inputs`);
+  if (!instance)
+    throw new Error(`no Poseidon instance for ${inputs.length} inputs`);
   const { roundsP, C, M } = instance;
   const reduce = (v) => ((BigInt(v) % R) + R) % R;
   let state = [reduce(initialState), ...inputs.map(reduce)];
@@ -47,7 +48,9 @@ function permute(inputs, initialState = 0n) {
     const full = r < ROUNDS_F / 2 || r >= ROUNDS_F / 2 + roundsP;
     state = state.map((s, i) => (full || i === 0 ? pow5(s) : s));
     const prev = state;
-    state = M.map((row) => row.reduce((acc, m, j) => (acc + m * prev[j]) % R, 0n));
+    state = M.map((row) =>
+      row.reduce((acc, m, j) => (acc + m * prev[j]) % R, 0n),
+    );
   }
   return state;
 }
@@ -67,8 +70,11 @@ function poseidonEx(inputs, nOuts, initialState = 0n) {
 const byArity = {};
 for (let n = 1; n <= 8; n++) {
   byArity[`poseidon${n}`] = (inputs, nOuts) => {
-    if (inputs.length !== n) throw new Error(`poseidon${n} takes ${n} inputs, got ${inputs.length}`);
-    return nOuts === undefined || nOuts === 1 ? poseidon(inputs) : poseidonEx(inputs, nOuts);
+    if (inputs.length !== n)
+      throw new Error(`poseidon${n} takes ${n} inputs, got ${inputs.length}`);
+    return nOuts === undefined || nOuts === 1
+      ? poseidon(inputs)
+      : poseidonEx(inputs, nOuts);
   };
 }
 

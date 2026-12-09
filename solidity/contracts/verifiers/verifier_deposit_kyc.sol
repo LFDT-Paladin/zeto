@@ -33,36 +33,36 @@ contract Groth16Verifier_DepositKyc is IGroth16Verifier {
             let ok := 1
             let s
 
-            mstore(add(msm, 0x0), 0x0000000000000000000000000000000003e17e067cbb7fbc6bfd8289abf00399) // IC[0]
-            mstore(add(msm, 0x20), 0x98029b16b79ea1077842a233b05c0924c5fc87125f77238554c4757426218a9a)
-            mstore(add(msm, 0x40), 0x0000000000000000000000000000000003238d9a71db9f61b38015b79c8cf6f4)
-            mstore(add(msm, 0x60), 0x7f20a000e72ee06825bc483d3d759ecb334befa9cecdb87585aeaae2aa67c251)
+            mstore(add(msm, 0x0), 0x000000000000000000000000000000000db89037396a786a634c72620e4747aa) // IC[0]
+            mstore(add(msm, 0x20), 0xde43aff1300e8ba659aa3b20fb04a65b7ee3e6602b09c0e242a685c3cf02b98a)
+            mstore(add(msm, 0x40), 0x0000000000000000000000000000000008f13c6c67ca1fc3ef8c10570c9c2ddd)
+            mstore(add(msm, 0x60), 0xaaef3fe8ba00463dc767940d3f82d8e5ade70c4f7975042478ae2803297f43b1)
             mstore(add(msm, 0x80), 1)
-            mstore(add(msm, 0xa0), 0x000000000000000000000000000000001575acabd625357bce5133458cf66d43) // IC[1]
-            mstore(add(msm, 0xc0), 0xb9813abc0cbd24dc6ec563ac99b548fcc062e559824bbee53e7a0d5715faf883)
-            mstore(add(msm, 0xe0), 0x000000000000000000000000000000000d8ec83556f8aa92ee8b5a2c2aa7ab72)
-            mstore(add(msm, 0x100), 0x13fc376114e53681a559948c65ab4e8f1ecd110f45b5c0cf1062f6e5d189f8d5)
+            mstore(add(msm, 0xa0), 0x00000000000000000000000000000000134763fcc10956b5469bb99bd7949bbf) // IC[1]
+            mstore(add(msm, 0xc0), 0xe01ad9767a8283f95fe22438ff1bc3be09b74b5f916a8b911dc59c82b0d522fd)
+            mstore(add(msm, 0xe0), 0x000000000000000000000000000000000d1a661223d2bc807b2f4dc916fa7a32)
+            mstore(add(msm, 0x100), 0xd3acc879f0f7c29a66904c9235913a2528bfffee9b2d1864f72e38b43811187c)
             s := calldataload(add(_pubSignals.offset, 0x0))
             ok := and(ok, lt(s, R))
             mstore(add(msm, 0x120), s)
-            mstore(add(msm, 0x140), 0x000000000000000000000000000000000dd04b9c6835765a5d782b1a3248ec82) // IC[2]
-            mstore(add(msm, 0x160), 0x6dfc0209236373669a4c00f1f9266eae6b5609b82b70115db89e70b303f95df1)
-            mstore(add(msm, 0x180), 0x0000000000000000000000000000000005a059de7875268f9cf77198847e2b2e)
-            mstore(add(msm, 0x1a0), 0x0b2b3421f2bc71b2712e9441cb56cdcfd5d08654ed0af622343f4e2cbb89447e)
+            mstore(add(msm, 0x140), 0x00000000000000000000000000000000115be3c946dab84f635f4531079c411e) // IC[2]
+            mstore(add(msm, 0x160), 0xb26cf2589e359c76882234c41f77edd5218a4a4dc884f86c00841bbc3eba8f2b)
+            mstore(add(msm, 0x180), 0x000000000000000000000000000000000268cbd5e1efa057100e4734a6faa0b8)
+            mstore(add(msm, 0x1a0), 0x2b364154cc8e78c7f94e0108c61354d5b5e3c5514adad81e5bb6facc2b35f1fc)
             s := calldataload(add(_pubSignals.offset, 0x20))
             ok := and(ok, lt(s, R))
             mstore(add(msm, 0x1c0), s)
-            mstore(add(msm, 0x1e0), 0x000000000000000000000000000000000ab9909002aac870a38d393d63b31bcd) // IC[3]
-            mstore(add(msm, 0x200), 0x6ad24d15c283d803211b7c53b5fa430b6cd73256a0679fab2faf7335db52257b)
-            mstore(add(msm, 0x220), 0x0000000000000000000000000000000003761596f5d99d855af40870e97da444)
-            mstore(add(msm, 0x240), 0xe3f6d8dc1ecc7397b66f03868f968a5f424f95baaa3f6313e172a189ca383878)
+            mstore(add(msm, 0x1e0), 0x000000000000000000000000000000000f35c85be55350b980eed8123fe654be) // IC[3]
+            mstore(add(msm, 0x200), 0xc4f6bf7b1d9212312d2ae4369f4271ffcef2ad30f61c573437882ec20dd68622)
+            mstore(add(msm, 0x220), 0x000000000000000000000000000000001239bf87ce8e2b38f37eeb3019bf2bef)
+            mstore(add(msm, 0x240), 0x544579941efd84e5746f7c621d697448b1e201c79266ac2f3a412cf510706602)
             s := calldataload(add(_pubSignals.offset, 0x40))
             ok := and(ok, lt(s, R))
             mstore(add(msm, 0x260), s)
-            mstore(add(msm, 0x280), 0x0000000000000000000000000000000013d662c68687176b43274ad1199b4c33) // IC[4]
-            mstore(add(msm, 0x2a0), 0xcf8b6117189262ff39c5f9fa59b7ebbde83781c6fa2650160fc6e447842611bf)
-            mstore(add(msm, 0x2c0), 0x000000000000000000000000000000000d6048af9976af220dfbd911ca8fd651)
-            mstore(add(msm, 0x2e0), 0x2e15796479a99d9f864f41e3e996d56bb8ff2c79f08642bad15efda36d8813e3)
+            mstore(add(msm, 0x280), 0x000000000000000000000000000000000502b40bf3ec43661c5d556bef424dc4) // IC[4]
+            mstore(add(msm, 0x2a0), 0x2fae30a311ce4cf1e9138b685889a14e6dc4d81376e6670d23644efffa019935)
+            mstore(add(msm, 0x2c0), 0x0000000000000000000000000000000001948e3a2d51aab06aadb2a750cabac6)
+            mstore(add(msm, 0x2e0), 0xecc088df10ba5a38c6e5234a5864bb59c0a6a12fa2bafd231197805067410cda)
             s := calldataload(add(_pubSignals.offset, 0x60))
             ok := and(ok, lt(s, R))
             mstore(add(msm, 0x300), s)
@@ -71,18 +71,18 @@ contract Groth16Verifier_DepositKyc is IGroth16Verifier {
 
             calldatacopy(pairing, _pA, 0x80)
             calldatacopy(add(pairing, 0x80), _pB, 0x100)
-            mstore(add(pairing, 0x180), 0x00000000000000000000000000000000048729eb221c9a3d01aa38ef83657661) // -alpha
-            mstore(add(pairing, 0x1a0), 0x001e355bbb0afd0e68d4ed22576e48a46488b81092591471bf9edaa2fe527a93)
-            mstore(add(pairing, 0x1c0), 0x000000000000000000000000000000000f474dd44fcd693b47df9381f27e64b2)
-            mstore(add(pairing, 0x1e0), 0xd78c89755b2878a4d5e2bc81e82eae92bdec86f6084894d2196dd07c18c1aa8e)
-            mstore(add(pairing, 0x200), 0x0000000000000000000000000000000009a4ceba7b174e1896f74d3e3307c68d) // beta
-            mstore(add(pairing, 0x220), 0x901337a6c3724236d355303d79497cf01425c919e439e8d7d0a69ac0c0caa653)
-            mstore(add(pairing, 0x240), 0x0000000000000000000000000000000002b7284df23a70b172f4eb6f63b29ce1)
-            mstore(add(pairing, 0x260), 0xf8f68a1388098a25eb1d021efc7ebc4fdf8632465794b3125535726637b8b596)
-            mstore(add(pairing, 0x280), 0x0000000000000000000000000000000004f9cbbeacebffe5f335223e6019f061)
-            mstore(add(pairing, 0x2a0), 0xd0c24a044bee6d9afe1d8e5be35cd1240c840af095e7baca937844e200e363db)
-            mstore(add(pairing, 0x2c0), 0x000000000000000000000000000000001711dd48d5d1d296e096cf23b97f9f8e)
-            mstore(add(pairing, 0x2e0), 0xaa78238a17e5f26e93a89ca43a24332dace91aab04fdb16a144816aa0b9e3309)
+            mstore(add(pairing, 0x180), 0x00000000000000000000000000000000146aa70c5dcaf9607dd20c3fd4e7d83f) // -alpha
+            mstore(add(pairing, 0x1a0), 0x4a561a59b484f7ca8b7c6e01b49a618eb592d0013e12773327f8690a3e6c5788)
+            mstore(add(pairing, 0x1c0), 0x00000000000000000000000000000000183607c4804a7a2eb8ca9f9cfeaf81a4)
+            mstore(add(pairing, 0x1e0), 0x014e9b51577c6044c5e7a584674dc69b167e87d7e2da58b396fe7dbc102c9a17)
+            mstore(add(pairing, 0x200), 0x0000000000000000000000000000000001521d2bc70f501244368fc086e24335) // beta
+            mstore(add(pairing, 0x220), 0x3616407f6860f4afa0275ad33eeaa43a6753589148131a999584867615491e14)
+            mstore(add(pairing, 0x240), 0x0000000000000000000000000000000005ac2ef82c1372eaa240ebc3219488dc)
+            mstore(add(pairing, 0x260), 0xc1d416b6b97d881bd09c660d353ce0ada36ffacac137e0e2d96ee6ad2e0f7731)
+            mstore(add(pairing, 0x280), 0x0000000000000000000000000000000018dd245a6ff3e4f08caff4c870f8acca)
+            mstore(add(pairing, 0x2a0), 0xdc0cc949bbd444e27c23a20f6a6434d13c7fd41cfc6b1eb0d12892b257769055)
+            mstore(add(pairing, 0x2c0), 0x0000000000000000000000000000000008dbaf0f3c6b34667b46d619e6addd16)
+            mstore(add(pairing, 0x2e0), 0xab4722b5c03c6f6056f7995fd8b400ee2a71dbb4779059958ac5290471f589ff)
             // vk_x was written at 0x300 by the MSM
             mstore(add(pairing, 0x380), 0x00000000000000000000000000000000024aa2b2f08f0a91260805272dc51051) // -gamma
             mstore(add(pairing, 0x3a0), 0xc6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb8)

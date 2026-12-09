@@ -20,7 +20,7 @@ import { readFileSync } from "fs";
 import path from "path";
 
 const vectors = JSON.parse(
-  readFileSync(path.join(__dirname, "../../poc/bls12-381/testdata/vectors.json"), "utf8"),
+  readFileSync(path.join(__dirname, "../../zkp/js/test/data/primitives.json"), "utf8"),
 );
 
 // The same vectors are checked against the circom, JS and Go implementations.

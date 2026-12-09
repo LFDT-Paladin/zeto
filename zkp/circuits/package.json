@@ -12,8 +12,6 @@
     "qurrency-keygen": "node scripts/generateQurrencyKey.js"
   },
   "devDependencies": {
-    "axios": "^1.7.3",
-    "blakejs": "^1.2.1",
     "crystals-kyber-js": "github:kaleido-io/crystals-kyber-js",
     "p-limit": "^6.1.0",
     "snarkjs": "0.7.5",

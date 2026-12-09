@@ -26,7 +26,7 @@ import (
 
 	"github.com/LFDT-Paladin/zeto/go-sdk/integration-test/common"
 	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
-	"github.com/iden3/go-rapidsnark/prover"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/prover"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -69,7 +69,7 @@ func (s *E2ETestSuite) TestZeto_anon_nullifier_qurrency_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), witnessBin)
 
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	elapsedTime := time.Since(startTime)
 	fmt.Printf("Proving time: %s\n", elapsedTime)
 	assert.NoError(s.T(), err)
@@ -100,7 +100,7 @@ func (s *E2ETestSuite) TestZeto_anon_nullifier_qurrency_SuccessfulProving() {
 	assert.NoError(s.T(), err, "Failed to decapsulate ciphertext")
 	assert.Equal(s.T(), 32, len(ss), "Shared secret size mismatch")
 
-	// convert the shared secret bytes to a point on the BabyJub curve
+	// convert the shared secret bytes to a point of the curve
 	ssPoint, err := crypto.PublicKeyFromSeed(ss)
 	assert.NoError(s.T(), err, "Failed to convert shared secret to public key")
 

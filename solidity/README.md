@@ -13,6 +13,10 @@ Privacy-preserving token implementations for fungible and non-fungible assets, b
 
   Hardhat and related tooling are pulled in via `@nomicfoundation/hardhat-toolbox`; you do not need to run `hardhat init` in this repository.
 
+### Target chain: BLS12-381 precompiles (EIP-2537)
+
+The proofs are Groth16 over the BLS12-381 pairing curve, and the verifier contracts check them with the [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537) precompiles (`G1MSM` at `0x0c`, `PAIRING_CHECK` at `0x0f`). The contracts only work on chains that have these precompiles, which on Ethereum means the Prague/Pectra hardfork or later. The Hardhat network used by the tests has them enabled by default.
+
 ### Contract size (EIP-170)
 
 Mainnet limits deployed bytecode to **24,576 bytes**. This repo enforces that on the Hardhat network and at compile time via `hardhat-contract-sizer`. Run `npm run size` to print sizes after compile.
@@ -38,7 +42,7 @@ npm test
 
 ### `@iden3/contracts` (nullifier / SMT)
 
-Tokens that use nullifiers depend on iden3’s Sparse Merkle Tree Solidity library. This workspace expects it at **`../../contracts`** relative to `solidity/` (see `package.json`: `"@iden3/contracts": "file:../../contracts"`).
+Tokens that use nullifiers depend on iden3’s Sparse Merkle Tree Solidity library. Only the tree logic comes from that package: the hashing is done by this repo's own Poseidon libraries (`contracts/lib/hash`), which work over the BLS12-381 scalar field and are plugged in through the library's `IHasher` interface. This workspace expects it at **`../../contracts`** relative to `solidity/` (see `package.json`: `"@iden3/contracts": "file:../../contracts"`).
 
 Clone [kaleido-io/contracts](https://github.com/kaleido-io/contracts) (branch **`keccak256`**) next to the **zeto** repo root so the layout is:
 

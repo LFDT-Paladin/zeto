@@ -24,9 +24,8 @@ import (
 
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/node"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/smt"
-	"github.com/LFDT-Paladin/smt/pkg/utxo"
 	"github.com/LFDT-Paladin/zeto/go-sdk/integration-test/common"
-	"github.com/iden3/go-iden3-crypto/babyjub"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
@@ -38,9 +37,9 @@ type SmtTestSuite struct {
 
 func (s *SmtTestSuite) TestConcurrentLeafnodesInsertion() {
 	logrus.SetLevel(logrus.DebugLevel)
-	x, _ := new(big.Int).SetString("9198063289874244593808956064764348354864043212453245695133881114917754098693", 10)
-	y, _ := new(big.Int).SetString("3600411115173311692823743444460566395943576560299970643507632418781961416843", 10)
-	alice := &babyjub.PublicKey{
+	x, _ := new(big.Int).SetString("1151724846562297051619539512679005019661819613146918368410800527230930876224", 10)
+	y, _ := new(big.Int).SetString("38625574957052422553826589569477523241410768015819437875439524847300686149628", 10)
+	alice := &crypto.PublicKey{
 		X: x,
 		Y: y,
 	}
@@ -66,14 +65,14 @@ func (s *SmtTestSuite) TestConcurrentLeafnodesInsertion() {
 	}
 }
 
-func testConcurrentInsertion(t *testing.T, alice *babyjub.PublicKey, values []int, salts []string) {
+func testConcurrentInsertion(t *testing.T, alice *crypto.PublicKey, values []int, salts []string) {
 	dbfile, db, _, _ := common.NewSqliteStorage(t)
 	defer func() {
 		err := os.Remove(dbfile.Name())
 		assert.NoError(t, err)
 	}()
 
-	hasher := utxo.NewPoseidonHasher()
+	hasher := common.NewPoseidonHasher()
 	ctx := t.Context()
 	mt, err := smt.NewMerkleTree(ctx, db, common.MAX_HEIGHT)
 	assert.NoError(t, err)
@@ -82,7 +81,7 @@ func testConcurrentInsertion(t *testing.T, alice *babyjub.PublicKey, values []in
 	for i, v := range values {
 		go func(i, v int) {
 			salt, _ := new(big.Int).SetString(salts[i], 16)
-			utxo := node.NewFungible(big.NewInt(int64(v)), alice, salt, hasher)
+			utxo := common.NewFungible(big.NewInt(int64(v)), alice, salt, hasher)
 			n, err := node.NewLeafNode(utxo, nil)
 			assert.NoError(t, err)
 			err = mt.AddLeaf(ctx, n)
@@ -95,7 +94,9 @@ func testConcurrentInsertion(t *testing.T, alice *babyjub.PublicKey, values []in
 		<-done
 	}
 
-	assert.Equal(t, "abacf46f5217552ee28fe50b8fd7ca6aa46daeb9acf9f60928654c3b1a472f23", mt.Root().Hex())
+	// the root of the tree that the JS library, in zkp/js/lib/smt.js, builds from the same UTXOs
+	assert.Equal(t, "296e56635b9d5f421af2f68457c70deac9f11fbfabff801e86327aa9259fc16f", mt.Root().Hex())
+	assert.Equal(t, "50548826069280010039030693036956037107693520173273843101081437067488930459177", mt.Root().BigInt().Text(10))
 }
 
 func TestSmtTestSuite(t *testing.T) {

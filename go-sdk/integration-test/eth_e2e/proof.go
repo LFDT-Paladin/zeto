@@ -8,7 +8,7 @@ import (
 	"github.com/LFDT-Paladin/zeto/go-sdk/integration-test/common"
 	"github.com/LFDT-Paladin/zeto/go-sdk/internal/util"
 	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
-	"github.com/iden3/go-rapidsnark/prover"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/prover"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -39,7 +39,7 @@ func (s *EthE2ETestSuite) generateProof_anon(signals *common.Signals) []byte {
 
 	// generate the proof
 	proofStartTime := time.Now()
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	proofElapsedTime := time.Since(proofStartTime)
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), proof)
@@ -84,7 +84,7 @@ func (s *EthE2ETestSuite) generateProof_anon_nullifier(signals *common.Signals) 
 
 	// generate the proof
 	proofStartTime := time.Now()
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	proofElapsedTime := time.Since(proofStartTime)
 	s.T().Logf("Proving time: %s\n", proofElapsedTime)
 	assert.NoError(s.T(), err)
@@ -142,7 +142,7 @@ func (s *EthE2ETestSuite) generateProof_anon_qurrency(signals *common.Signals) [
 
 	// generate the proof
 	proofStartTime := time.Now()
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	proofElapsedTime := time.Since(proofStartTime)
 	s.T().Logf("Proving time: %s\n", proofElapsedTime)
 	assert.NoError(s.T(), err)

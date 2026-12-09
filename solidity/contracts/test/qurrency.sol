@@ -39,12 +39,11 @@ contract TestVerifierQurrency {
         Commonlib.Proof memory proof,
         uint256[48] memory publicInputs
     ) public returns (bool) {
-        bool result = verifier.verifyProof(
-            proof.pA,
-            proof.pB,
-            proof.pC,
-            publicInputs
-        );
+        uint256[] memory inputs = new uint256[](publicInputs.length);
+        for (uint256 i = 0; i < publicInputs.length; ++i) {
+            inputs[i] = publicInputs[i];
+        }
+        bool result = verifier.verify(proof.pA, proof.pB, proof.pC, inputs);
         lastSuccess = result;
         require(result, "Verification failed");
         return result;

@@ -139,7 +139,7 @@ func (s *EthE2ETestSuite) TearDownSuite() {
 }
 
 func (s *EthE2ETestSuite) setupTokensAndSignals() {
-	// generate test key pairs for the BJJ keys
+	// generate test key pairs for the UTXO owner keys
 	sender := testutils.NewKeypair()
 	receiver := testutils.NewKeypair()
 	s.sender = sender

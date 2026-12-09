@@ -12,17 +12,11 @@
     "test:e2e": "mocha --exit integration-test/*.js"
   },
   "dependencies": {
-    "@zk-kit/baby-jubjub": "^1.0.3",
-    "ethers": "^6.13.2",
-    "ffjavascript": "^0.3.1",
-    "maci-crypto": "^1.1.1",
-    "poseidon-lite": "^0.3.0"
+    "ethers": "^6.13.2"
   },
   "devDependencies": {
-    "@iden3/js-merkletree": "^1.2.0",
     "chai": "^4.4.1",
     "circom_tester": "^0.0.20",
-    "circomlibjs": "^0.1.7",
     "mlkem": "^2.3.1",
     "mocha": "^10.2.0",
     "prettier": "^3.3.3",

@@ -2,14 +2,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-// Writes testdata/vectors.json: inputs and expected outputs from the JS
+// Writes zkp/js/test/data/primitives.json: inputs and expected outputs from the JS
 // implementations, which the circom, Go and Solidity tests must all reproduce.
 
 const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
-const { poseidon, R } = require('../js/poseidon');
-const { publicKey, ORDER } = require('../js/jubjub');
+const { poseidon, R } = require('../../../js/lib/poseidon');
+const { publicKey, ORDER } = require('../../../js/lib/jubjub');
 
 // deterministic pseudo-random field elements
 const element = (label) => BigInt('0x' + createHash('sha512').update(label).digest('hex')) % R;
@@ -35,7 +35,7 @@ const jubjubVectors = privateKeys.map((k) => {
   return { privateKey: k.toString(), publicKey: [x.toString(), y.toString()] };
 });
 
-const file = path.join(__dirname, '../testdata/vectors.json');
+const file = path.join(__dirname, '../../../js/test/data/primitives.json');
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, JSON.stringify({ poseidon: poseidonVectors, jubjub: jubjubVectors, jubjubInvalidPrivateKeys: invalidPrivateKeys.map(String) }, null, 1));
 console.log(`wrote ${file}`);

@@ -14,12 +14,25 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-const path = require('path');
-const { readFileSync } = require('fs');
-const Poseidon = require('./lib/poseidon.js');
-const jubjub = require('./lib/jubjub.js');
-const { genPrivKey, genPubKey, genKeypair, formatPrivKey, genEcdhSharedKey, stringifyBigInts } = require('./lib/keys.js');
-const { Merkletree, InMemoryDB, Hash, ZERO_HASH, str2Bytes } = require('./lib/smt.js');
+const path = require("path");
+const { readFileSync } = require("fs");
+const Poseidon = require("./lib/poseidon.js");
+const jubjub = require("./lib/jubjub.js");
+const {
+  genPrivKey,
+  genPubKey,
+  genKeypair,
+  formatPrivKey,
+  genEcdhSharedKey,
+  stringifyBigInts,
+} = require("./lib/keys.js");
+const {
+  Merkletree,
+  InMemoryDB,
+  Hash,
+  ZERO_HASH,
+  str2Bytes,
+} = require("./lib/smt.js");
 const {
   newSalt,
   newEncryptionNonce,
@@ -32,18 +45,22 @@ const {
   bytesToBits,
   publicKeyFromSeed,
   recoverMlKemCiphertextBytes,
-} = require('./lib/util.js');
+} = require("./lib/util.js");
 
 function loadCircuit(type) {
   if (!type) {
-    throw new Error('The circuit name must be provided');
+    throw new Error("The circuit name must be provided");
   }
   const circuitsRoot = process.env.CIRCUITS_ROOT;
   if (!circuitsRoot) {
-    throw new Error('CIRCUITS_ROOT is not set');
+    throw new Error("CIRCUITS_ROOT is not set");
   }
-  const WitnessCalculator = require(path.join(circuitsRoot, `${type}_js/witness_calculator.js`));
-  const buffer = readFileSync(path.join(circuitsRoot, `${type}_js/${type}.wasm`));
+  const WitnessCalculator = require(
+    path.join(circuitsRoot, `${type}_js/witness_calculator.js`),
+  );
+  const buffer = readFileSync(
+    path.join(circuitsRoot, `${type}_js/${type}.wasm`),
+  );
   return WitnessCalculator(buffer);
 }
 

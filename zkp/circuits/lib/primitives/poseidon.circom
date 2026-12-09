@@ -39,9 +39,9 @@ template PoseidonEx(nInputs, nOuts) {
 
   var t = nInputs + 1;
   var roundsF = 8;
-  var roundsP = POSEIDON_BLS12381_ROUNDS_P(t);
-  var C[(roundsF + roundsP) * t] = POSEIDON_BLS12381_C(t);
-  var M[t][t] = POSEIDON_BLS12381_M(t);
+  var roundsP = POSEIDON_ROUNDS_P(t);
+  var C[(roundsF + roundsP) * t] = POSEIDON_C(t);
+  var M[t][t] = POSEIDON_M(t);
 
   component fullSbox[roundsF][t];
   component partialSbox[roundsP];

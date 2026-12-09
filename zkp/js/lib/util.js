@@ -14,26 +14,26 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-const { poseidon4: poseidon, poseidon2, R } = require('./poseidon');
-const jubjub = require('./jubjub');
-const { solidityPackedKeccak256 } = require('ethers');
-const { createHash, randomBytes } = require('crypto');
+const { poseidon4: poseidon, poseidon2, R } = require("./poseidon");
+const jubjub = require("./jubjub");
+const { solidityPackedKeccak256 } = require("ethers");
+const { createHash, randomBytes } = require("crypto");
 
 // a random element of the scalar field
 function newSalt() {
   // 48 random bytes make the bias of the reduction negligible
-  return BigInt('0x' + randomBytes(48).toString('hex')) % R;
+  return BigInt("0x" + randomBytes(48).toString("hex")) % R;
 }
 
 // per the encryption scheme in ../circuits/lib/encrypt.circom,
 // the nonce must not be larger than 2^128
 function newEncryptionNonce() {
-  const hex = randomBytes(16).toString('hex');
+  const hex = randomBytes(16).toString("hex");
   const nonce = BigInt(`0x${hex}`);
   return nonce;
 }
 
-const two128 = BigInt('340282366920938463463374607431768211456');
+const two128 = BigInt("340282366920938463463374607431768211456");
 // Modulus of the scalar field of BLS12-381, the field the circuits work in
 const F = R;
 
@@ -111,10 +111,22 @@ function poseidonDecrypt(ciphertext, key, nonce, length) {
   // If length > 3, check if the last (3 - (l mod 3)) elements of the message are 0
   if (length > 3) {
     if (length % 3 === 2) {
-      checkEqual(message[message.length - 1], 0n, 'The last element of the message must be 0');
+      checkEqual(
+        message[message.length - 1],
+        0n,
+        "The last element of the message must be 0",
+      );
     } else if (length % 3 === 1) {
-      checkEqual(message[message.length - 1], 0n, 'The last element of the message must be 0');
-      checkEqual(message[message.length - 2], 0n, 'The second to last element of the message must be 0');
+      checkEqual(
+        message[message.length - 1],
+        0n,
+        "The last element of the message must be 0",
+      );
+      checkEqual(
+        message[message.length - 2],
+        0n,
+        "The second to last element of the message must be 0",
+      );
     }
   }
 
@@ -122,7 +134,11 @@ function poseidonDecrypt(ciphertext, key, nonce, length) {
   state = poseidon(state, 4);
 
   // Check the last ciphertext element
-  checkEqual(ciphertext[ciphertext.length - 1], state[1], 'The last ciphertext element must match the second item of the permuted state');
+  checkEqual(
+    ciphertext[ciphertext.length - 1],
+    state[1],
+    "The last ciphertext element must match the second item of the permuted state",
+  );
 
   return message.slice(0, length);
 }
@@ -146,24 +162,24 @@ function addMod(a, b) {
 
 function validateInputs(msg, key, nonce, length) {
   if (!Array.isArray(msg)) {
-    throw new Error('The message must be an array');
+    throw new Error("The message must be an array");
   }
   for (let i = 0; i < msg.length; i += 1) {
-    if (typeof msg[i] !== 'bigint') {
-      throw new Error('Each message element must be a BigInt');
+    if (typeof msg[i] !== "bigint") {
+      throw new Error("Each message element must be a BigInt");
     }
   }
   if (key.length !== 2) {
-    throw new Error('The key must be an array of two elements');
+    throw new Error("The key must be an array of two elements");
   }
-  if (typeof key[0] !== 'bigint' || typeof key[1] !== 'bigint') {
-    throw new Error('The key must be an array of two BigInts');
+  if (typeof key[0] !== "bigint" || typeof key[1] !== "bigint") {
+    throw new Error("The key must be an array of two BigInts");
   }
-  if (typeof nonce !== 'bigint') {
-    throw new Error('The nonce must be a BigInt');
+  if (typeof nonce !== "bigint") {
+    throw new Error("The nonce must be a BigInt");
   }
   if (length && length < 1) {
-    throw new Error('The length must be at least 1');
+    throw new Error("The length must be at least 1");
   }
 }
 
@@ -180,27 +196,34 @@ function fpWords(v) {
 function encodeProof(proofJson) {
   const proof = {
     pA: [...fpWords(proofJson.pi_a[0]), ...fpWords(proofJson.pi_a[1])],
-    pB: [...fpWords(proofJson.pi_b[0][0]), ...fpWords(proofJson.pi_b[0][1]), ...fpWords(proofJson.pi_b[1][0]), ...fpWords(proofJson.pi_b[1][1])],
+    pB: [
+      ...fpWords(proofJson.pi_b[0][0]),
+      ...fpWords(proofJson.pi_b[0][1]),
+      ...fpWords(proofJson.pi_b[1][0]),
+      ...fpWords(proofJson.pi_b[1][1]),
+    ],
     pC: [...fpWords(proofJson.pi_c[0]), ...fpWords(proofJson.pi_c[1])],
   };
   return proof;
 }
 
 function getProofHash(encodedProof) {
-  const flat = [...encodedProof.pA, ...encodedProof.pB, ...encodedProof.pC].map(BigInt);
-  const hash = solidityPackedKeccak256(['uint256[16]'], [flat]);
+  const flat = [...encodedProof.pA, ...encodedProof.pB, ...encodedProof.pC].map(
+    BigInt,
+  );
+  const hash = solidityPackedKeccak256(["uint256[16]"], [flat]);
   return hash;
 }
 
 function tokenUriHash(tokenUri) {
-  const hash = createHash('sha256').update(tokenUri).digest('hex');
+  const hash = createHash("sha256").update(tokenUri).digest("hex");
   // to fit the result within the range of the Finite Field used in the poseidon hash,
   // use 253 bit long numbers. we need to remove the most significant three bits.
-  return BigInt.asUintN(253, '0x' + hash);
+  return BigInt.asUintN(253, "0x" + hash);
 }
 
-function kycHash(bjjPublicKey) {
-  const hash = poseidon2(bjjPublicKey);
+function kycHash(publicKey) {
+  const hash = poseidon2(publicKey);
   return hash;
 }
 
@@ -237,7 +260,10 @@ function bytesToBits(byteArray) {
 // seed, which is always below the order of the prime subgroup of Jubjub.
 function publicKeyFromSeed(seed) {
   const bits = bytesToBits(seed).slice(3, 254);
-  const privateKey = bits.reduce((acc, bit, i) => acc + (BigInt(bit) << BigInt(i)), 0n);
+  const privateKey = bits.reduce(
+    (acc, bit, i) => acc + (BigInt(bit) << BigInt(i)),
+    0n,
+  );
   return jubjub.publicKey(privateKey);
 }
 
@@ -246,11 +272,25 @@ function publicKeyFromSeed(seed) {
 function recoverMlKemCiphertextBytes(ciphertextAsNumbers) {
   const cBytes = [];
   for (let i = 0; i < 24; i++) {
-    const bytes = bitsToBytes(ciphertextAsNumbers[i].toString(2).padStart(248, '0').split('').map(Number).reverse());
+    const bytes = bitsToBytes(
+      ciphertextAsNumbers[i]
+        .toString(2)
+        .padStart(248, "0")
+        .split("")
+        .map(Number)
+        .reverse(),
+    );
     cBytes.push(...bytes);
   }
   // The last number is 192 bits, so we need to handle it separately
-  const lastBytes = bitsToBytes(ciphertextAsNumbers[24].toString(2).padStart(192, '0').split('').map(Number).reverse());
+  const lastBytes = bitsToBytes(
+    ciphertextAsNumbers[24]
+      .toString(2)
+      .padStart(192, "0")
+      .split("")
+      .map(Number)
+      .reverse(),
+  );
   cBytes.push(...lastBytes);
   return Buffer.from(cBytes);
 }

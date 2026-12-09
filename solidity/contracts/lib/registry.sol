@@ -26,7 +26,7 @@ import {IZetoKyc} from "./interfaces/IZetoKyc.sol";
 /// @title A sample on-chain implementation of a KYC registry
 /// @author Kaleido, Inc.
 /// @dev The registry uses a Sparse Merkle Tree to store the
-///   Zeto accounts (Babyjubjub keys), so that transaction
+///   Zeto accounts (Jubjub keys), so that transaction
 ///   submitters can generate proofs of membership for the
 ///   accounts in a privacy-preserving manner.
 ///
@@ -62,7 +62,7 @@ abstract contract Registry is Ownable2StepUpgradeable, IZetoKyc {
 
     /**
      * @dev Register a new Zeto account.
-     * @param publicKey The public Babyjubjub key to register.
+     * @param publicKey The public Jubjub key to register.
      * @param data Opaque off-chain correlation data appended to the
      *             {IdentityRegistered} event.
      *
@@ -77,7 +77,7 @@ abstract contract Registry is Ownable2StepUpgradeable, IZetoKyc {
 
     /**
      * @dev Returns whether the given public key is registered.
-     * @param publicKey The Babyjubjub public key to check.
+     * @param publicKey The Jubjub public key to check.
      */
     function isRegistered(
         uint256[2] calldata publicKey

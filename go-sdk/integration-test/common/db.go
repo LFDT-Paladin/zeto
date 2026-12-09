@@ -8,7 +8,6 @@ import (
 
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/core"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/storage"
-	"github.com/LFDT-Paladin/smt/pkg/utxo"
 	"github.com/stretchr/testify/assert"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -37,7 +36,7 @@ func NewSqliteStorage(t *testing.T) (*os.File, core.Storage, *gorm.DB, string) {
 	assert.NoError(t, err)
 
 	provider := &TestSqlProvider{Db: db}
-	sqlStorage, err := storage.NewSqlStorage(provider, testName, utxo.NewPoseidonHasher())
+	sqlStorage, err := storage.NewSqlStorage(provider, testName, NewPoseidonHasher())
 	assert.NoError(t, err)
 	return dbfile, sqlStorage, db, testName
 }

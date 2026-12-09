@@ -19,9 +19,11 @@
 
 const R = 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001n;
 // d = -(10240/10241)
-const D = 19257038036680949359750312669786877991949435402254120286184196891950884077233n;
+const D =
+  19257038036680949359750312669786877991949435402254120286184196891950884077233n;
 // Order of the prime subgroup; the curve has 8 * ORDER points.
-const ORDER = 6554484396890773809930967563523245729705921265872317281365359162392183254199n;
+const ORDER =
+  6554484396890773809930967563523245729705921265872317281365359162392183254199n;
 // Generator of the prime subgroup (the one gnark-crypto uses).
 const BASE = [
   8076246640662884909881801758704306714034609987455869804520522091855516602923n,
@@ -39,12 +41,16 @@ const inv = (a) => {
   return mod(s0);
 };
 
-const isOnCurve = ([x, y]) => mod(-x * x + y * y) === mod(1n + D * x * x * y * y);
+const isOnCurve = ([x, y]) =>
+  mod(-x * x + y * y) === mod(1n + D * x * x * y * y);
 
 // Complete addition: valid for every pair of points, including doubling.
 function add([x1, y1], [x2, y2]) {
   const t = mod(D * x1 * x2 * y1 * y2);
-  return [mod((x1 * y2 + y1 * x2) * inv(1n + t)), mod((y1 * y2 + x1 * x2) * inv(1n - t))];
+  return [
+    mod((x1 * y2 + y1 * x2) * inv(1n + t)),
+    mod((y1 * y2 + x1 * x2) * inv(1n - t)),
+  ];
 }
 
 function mul(point, scalar) {
@@ -60,8 +66,19 @@ function mul(point, scalar) {
 // Private keys are scalars in [0, ORDER), as the JubjubPbk circuit template enforces.
 function publicKey(privateKey) {
   const k = BigInt(privateKey);
-  if (k < 0n || k >= ORDER) throw new Error('private key is not below the Jubjub subgroup order');
+  if (k < 0n || k >= ORDER)
+    throw new Error("private key is not below the Jubjub subgroup order");
   return mul(BASE, k);
 }
 
-module.exports = { R, D, ORDER, BASE, IDENTITY, isOnCurve, add, mul, publicKey };
+module.exports = {
+  R,
+  D,
+  ORDER,
+  BASE,
+  IDENTITY,
+  isOnCurve,
+  add,
+  mul,
+  publicKey,
+};
