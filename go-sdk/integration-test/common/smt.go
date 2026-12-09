@@ -8,7 +8,6 @@ import (
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/core"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/node"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/smt"
-	"github.com/LFDT-Paladin/smt/pkg/utxo"
 	utxocore "github.com/LFDT-Paladin/smt/pkg/utxo/core"
 	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
 	"github.com/stretchr/testify/assert"
@@ -49,71 +48,18 @@ func AddCommitmentToMerkleTree(ctx context.Context, mt core.SparseMerkleTree, co
 	assert.NoError(t, err)
 }
 
-// poseidonHasher plugs the Poseidon hash of the Zeto circuits into the sparse
-// merkle tree, which takes its hash function as a parameter.
-type poseidonHasher struct{}
-
-func NewPoseidonHasher() utxocore.Hasher {
-	return &poseidonHasher{}
-}
-
-func (h *poseidonHasher) Hash(inputs []*big.Int) (*big.Int, error) {
-	return crypto.Poseidon(inputs...)
-}
-
-func (h *poseidonHasher) CheckInRange(a *big.Int) bool {
-	return crypto.IsFieldElement(a)
+// NewPoseidonHasher returns the Poseidon hash of the Zeto circuits, for the
+// sparse merkle tree to use as its hash function.
+func NewPoseidonHasher() utxocore.FieldHasher {
+	return crypto.NewPoseidonHasher()
 }
 
 // The leaves of the tree for the UTXOs of the Zeto tokens. The index of a leaf
 // is the commitment of the UTXO, as the circuits calculate it.
-type fungible struct {
-	amount *big.Int
-	owner  *crypto.PublicKey
-	salt   *big.Int
-	hasher utxocore.Hasher
-}
-
 func NewFungible(amount *big.Int, owner *crypto.PublicKey, salt *big.Int, hasher utxocore.Hasher) core.Indexable {
-	return &fungible{amount: amount, owner: owner, salt: salt, hasher: hasher}
-}
-
-func (f *fungible) CalculateIndex() (core.NodeIndex, error) {
-	hash, err := f.hasher.Hash([]*big.Int{f.amount, f.salt, f.owner.X, f.owner.Y})
-	if err != nil {
-		return nil, err
-	}
-	return node.NewNodeIndexFromBigInt(hash, f.hasher)
-}
-
-func (f *fungible) GetHasher() utxocore.Hasher {
-	return f.hasher
-}
-
-type nonFungible struct {
-	tokenId  *big.Int
-	tokenUri string
-	owner    *crypto.PublicKey
-	salt     *big.Int
-	hasher   utxocore.Hasher
+	return node.NewFungibleFromXY(amount, owner.X, owner.Y, salt, hasher)
 }
 
 func NewNonFungible(tokenId *big.Int, tokenUri string, owner *crypto.PublicKey, salt *big.Int, hasher utxocore.Hasher) core.Indexable {
-	return &nonFungible{tokenId: tokenId, tokenUri: tokenUri, owner: owner, salt: salt, hasher: hasher}
-}
-
-func (f *nonFungible) CalculateIndex() (core.NodeIndex, error) {
-	tokenUriHash, err := utxo.HashTokenUri(f.tokenUri)
-	if err != nil {
-		return nil, err
-	}
-	hash, err := f.hasher.Hash([]*big.Int{f.tokenId, tokenUriHash, f.salt, f.owner.X, f.owner.Y})
-	if err != nil {
-		return nil, err
-	}
-	return node.NewNodeIndexFromBigInt(hash, f.hasher)
-}
-
-func (f *nonFungible) GetHasher() utxocore.Hasher {
-	return f.hasher
+	return node.NewNonFungibleFromXY(tokenId, tokenUri, owner.X, owner.Y, salt, hasher)
 }

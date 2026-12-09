@@ -3,7 +3,7 @@ module github.com/LFDT-Paladin/zeto/go-sdk/integration-test
 go 1.26.8
 
 require (
-	github.com/LFDT-Paladin/smt v0.2.1-0.20260714223516-0a278d023e79
+	github.com/LFDT-Paladin/smt v0.2.1-0.20261209233351-893ec2a39f95
 	github.com/LFDT-Paladin/zeto/go-sdk v0.0.0-00010101000000-000000000000
 	github.com/ethereum/go-ethereum v1.17.2
 	github.com/iden3/go-rapidsnark/witness/wasmer v0.0.0-20251113130218-15cc9f587b90

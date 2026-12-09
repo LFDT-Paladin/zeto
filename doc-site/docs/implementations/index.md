@@ -4,16 +4,19 @@ Zeto is not a single privacy-preserving token implementation. It's a collection 
 
 Below is a summary and comparison table among the current list of implementations.
 
-| Fungible Token Implementation       | Anonymity          | History Masking    | Locking            | Encryption         | KYC                | Non-repudiation    | Gas Cost (estimate) |
-| ----------------------------------- | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | ------------------- |
-| Zeto_Anon                           | :heavy_check_mark: | -                  | :heavy_check_mark: | -                  | -                  | -                  | 326,583             |
-| Zeto_AnonNullifier                  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | -                  | -                  | -                  | 2,005,587           |
-| Zeto_AnonNullifierKyc               | :heavy_check_mark: | :heavy_check_mark: | :soon:             | -                  | :heavy_check_mark: | -                  | 2,310,424           |
+| Fungible Token Implementation       | Anonymity          | History Masking    | Locking            | Encryption         | KYC                | Gas Cost (estimate) |
+| ----------------------------------- | ------------------ | ------------------ | ------------------ | ------------------ | ------------------ | ------------------- |
+| Zeto_Anon                           | :heavy_check_mark: | -                  | :heavy_check_mark: | -                  | -                  | 359,001             |
+| Zeto_AnonNullifier                  | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | -                  | -                  | 2,309,995           |
+| Zeto_AnonNullifierKyc               | :heavy_check_mark: | :heavy_check_mark: | :soon:             | -                  | :heavy_check_mark: | 2,226,935           |
+| Zeto_AnonNullifierQurrency          | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | -                  | 3,564,660           |
 
-| Non-Fungible Token Implementation | Anonymity          | History Masking    | Locking            | Encryption | KYC | Non-repudiation | Gas Cost (estimate) |
-| --------------------------------- | ------------------ | ------------------ | ------------------ | ---------- | --- | --------------- | ------------------- |
-| Zeto_NfAnon                       | :heavy_check_mark: | -                  | :heavy_check_mark: | -          | -   | -               | 271,890             |
-| Zeto_NfAnonNullifier              | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | -          | -   | -               | 1,450,258           |
+| Non-Fungible Token Implementation | Anonymity          | History Masking    | Locking            | Encryption | KYC | Gas Cost (estimate) |
+| --------------------------------- | ------------------ | ------------------ | ------------------ | ---------- | --- | ------------------- |
+| Zeto_NfAnon                       | :heavy_check_mark: | -                  | :heavy_check_mark: | -          | -   | 298,681             |
+| Zeto_NfAnonNullifier              | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | -          | -   | 793,669             |
+
+The gas costs are for a transfer with 2 inputs and 2 outputs, as measured by the test suites. For the implementations with history masking the cost grows with the number of commitments already in the Merkle tree, so treat the figures as indicative. See [Cryptography stack](../advanced/cryptography-stack.md) for where the gas goes.
 
 The various patterns in this project use Zero Knowledge Proofs (ZKP) to demonstrate the validity of the proposed transaction. There is no centralized party to trust as in the Notary pattern, which is not implemented in this project but [in the Paladin project](https://lf-decentralized-trust-labs.github.io/paladin/head/concepts/tokens/).
 

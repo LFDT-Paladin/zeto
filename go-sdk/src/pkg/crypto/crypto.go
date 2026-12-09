@@ -70,6 +70,29 @@ func PoseidonEx(inputs []*big.Int, nOuts int) ([]*big.Int, error) {
 	return crypto.PoseidonEx(inputs, nOuts)
 }
 
+// PoseidonHasher is the Poseidon hash of the Zeto circuits in the form that a
+// sparse merkle tree takes its hash function: it satisfies the Hasher and
+// FieldHasher interfaces of the github.com/LFDT-Paladin/smt module.
+type PoseidonHasher struct{}
+
+func NewPoseidonHasher() *PoseidonHasher {
+	return &PoseidonHasher{}
+}
+
+func (h *PoseidonHasher) Hash(inputs []*big.Int) (*big.Int, error) {
+	return crypto.Poseidon(inputs...)
+}
+
+// CheckInRange tells if the value is an element of the field of the circuits
+func (h *PoseidonHasher) CheckInRange(a *big.Int) bool {
+	return crypto.IsFieldElement(a)
+}
+
+// Modulus returns the order of the field of the circuits
+func (h *PoseidonHasher) Modulus() *big.Int {
+	return crypto.FieldModulus()
+}
+
 // NewSalt returns a random element of the field of the circuits.
 func NewSalt() *big.Int {
 	return crypto.NewSalt()

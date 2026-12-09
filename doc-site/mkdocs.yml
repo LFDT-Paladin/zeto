@@ -115,6 +115,7 @@ nav:
       - ERC20 tokens integration: advanced/erc20-tokens-integration.md
       - Privacy in DeFi Activities: advanced/shield-unshield.md
       - Locks for multi-step trade flows: advanced/locks.md
+      - Cryptography stack: advanced/cryptography-stack.md
   - FAQs: faqs.md
   - Glossary: glossary.md
   - Contributing:
