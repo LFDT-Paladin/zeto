@@ -163,7 +163,7 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
 
     function _doLockTransition(
         ZetoCreateLockArgs calldata args
-    ) internal override {
+    ) internal virtual override {
         validateTransactionProposal(
             args.inputs,
             args.outputs,
@@ -215,7 +215,7 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
         uint256[] calldata outputs,
         bytes calldata proof,
         bytes calldata /* data */
-    ) internal override {
+    ) internal virtual override {
         validateTransactionProposal(
             lockedInputs,
             outputs,
@@ -259,6 +259,9 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
      * @param proof The proof of the deposit.
      * @param data Additional data to be passed to the deposit function.
      *
+     *      Overrides must keep `nonReentrant` and the checks-effects-
+     *      interactions ordering documented above.
+     *
      * Emits a {UTXOMint} event.
      */
     function deposit(
@@ -266,7 +269,7 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
         uint256[] calldata outputs,
         bytes calldata proof,
         bytes calldata data
-    ) public nonReentrant {
+    ) public virtual nonReentrant {
         // ---- Checks ----
         validateOutputs(outputs);
 
@@ -296,9 +299,24 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
         _mint(outputs, data);
 
         // ---- Interactions ----
-        // SafeERC20 handles non-standard tokens that return no value on
-        // success and reverts cleanly when the underlying call fails or
-        // returns false.
+        _collectDeposit(amount);
+
+        emitDepositEvent(amount, outputs, proof, data);
+    }
+
+    /**
+     * @dev Moves `amount` of the backing ERC20 from the depositor into this
+     *      contract, as the Interactions step of {deposit}.
+     *
+     *      Overridable so that a token whose commitments must stay backed
+     *      one-for-one can also assert how much value arrived: SafeERC20
+     *      reports that the transfer succeeded, not the amount credited.
+     *      A token that treats its backing asset as trusted, which {setERC20}
+     *      supports by binding the pairing once, keeps the cheaper transfer.
+     *
+     * @param amount The amount of the backing ERC20 to pull from the caller.
+     */
+    function _collectDeposit(uint256 amount) internal virtual {
         ZetoFungibleStorage.layout().erc20Token.safeTransferFrom(
             msg.sender,
             address(this),
@@ -316,6 +334,9 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
      * @param data Additional data to be passed to the withdrawal
      *      function.
      *
+     *      Overrides must keep `nonReentrant` and the checks-effects-
+     *      interactions ordering documented above.
+     *
      * Emits a {UTXOWithdraw} event.
      */
     function withdraw(
@@ -324,7 +345,7 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
         uint256 output,
         bytes calldata proof,
         bytes calldata data
-    ) public nonReentrant {
+    ) public virtual nonReentrant {
         uint256[] memory outputs = new uint256[](1);
         outputs[0] = output;
         uint256[] memory lockedOutputs;
@@ -387,6 +408,35 @@ abstract contract ZetoFungible is ZetoLockable, ReentrancyGuardUpgradeable {
         // tests built before the CEI reorder. Event emission is a pure
         // log and does not affect security; the nullifier state was
         // already committed above.
+        emitWithdrawEvent(amount, inputs, output, proof, data);
+    }
+
+    /**
+     * @dev Called by {deposit} after {_collectDeposit}. {_mint} has already
+     *      emitted {UTXOMint}, so the default does nothing. Override it to
+     *      emit a supplementary deposit event. It runs after an external
+     *      call, so an override must only emit events.
+     */
+    function emitDepositEvent(
+        uint256 amount,
+        uint256[] calldata outputs,
+        bytes calldata proof,
+        bytes calldata data
+    ) internal virtual {}
+
+    /**
+     * @dev Called by {withdraw} after the ERC-20 transfer. The default emits
+     *      {UTXOWithdraw}, so an override must call `super.emitWithdrawEvent`
+     *      to keep it. It runs after an external call, so an override must
+     *      only emit events.
+     */
+    function emitWithdrawEvent(
+        uint256 amount,
+        uint256[] calldata inputs,
+        uint256 output,
+        bytes calldata /* proof */,
+        bytes calldata data
+    ) internal virtual {
         emit UTXOWithdraw(amount, inputs, output, msg.sender, data);
     }
 
