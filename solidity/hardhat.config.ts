@@ -19,7 +19,7 @@ import "@nomicfoundation/hardhat-toolbox";
 import "@openzeppelin/hardhat-upgrades";
 import "hardhat-contract-sizer";
 import crypto from "crypto";
-import { EIP170_EXEMPT_CONTRACTS } from "./config/eip170";
+import { EIP170_EXEMPT_PATTERNS } from "./config/eip170";
 
 const keys = [
   process.env.ETH_PRIVATE_KEY_1 || crypto.randomBytes(32).toString("hex"),
@@ -55,7 +55,7 @@ const config: HardhatUserConfig = {
     alphaSort: true,
     runOnCompile: true,
     strict: true,
-    except: [...EIP170_EXEMPT_CONTRACTS],
+    except: [...EIP170_EXEMPT_PATTERNS],
   },
   networks: {
     hardhat: {
