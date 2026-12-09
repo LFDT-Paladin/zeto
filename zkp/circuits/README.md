@@ -13,6 +13,10 @@ The following circuits are included:
 - `anon_enc_nullifier_non_repudiation.circom`, `anon_enc_nullifier_non_repudiation_batch.circom`: fungible tokens with anonymity and encrypted secrets, with history masking using nullifiers, and encrypted secrets for an authority for non-repudiation
 - `check_hashes_value.circom`, `check_hashes_value_batch.circom`: used for verifying deposit calls in a fungible token implementation
 - `check_inputs_outputs_value.circom`, `check_inputs_outputs_value_batch.circom`: used for verifying withdraw calls in a fungible token implementation
+- `anon_enc_nullifier_kyc_non_repudiation_freeze_clawback.circom`: fungible tokens with anonymity and encrypted secrets, history masking using nullifiers, KYC with privacy, encrypted secrets for an arbiter and a clawback authority, a compliance check that rejects frozen identities, and a clawback nullifier for every spent note. Each note commitment is the Poseidon hash of the value, the salt, the owner's public key, and the clawback authority's public key
+- `deposit_kyc_non_repudiation_freeze_clawback.circom`: used for verifying deposit calls into a freeze-clawback fungible token, with KYC, the compliance check, and the authority ciphertexts
+- `withdraw_nullifier_kyc_non_repudiation_freeze_clawback.circom`: used for verifying withdraw calls out of a freeze-clawback fungible token, with KYC, the compliance check, the authority ciphertexts, history masking using nullifiers, and clawback nullifiers
+- `forced_transfer_nullifier_kyc_non_repudiation_freeze_clawback.circom`: lets the clawback authority of a freeze-clawback fungible token move a frozen owner's notes without the owner's key. It proves the owner is KYC-registered and frozen, that every new owner is KYC-registered and active, and that change back to the seized owner stays frozen
 
 > the circuits with a `_batch` suffix in the name has the same computation logic as the circuit without the suffix. The only difference is the `_batch` circuit supports input and output array of size 10, rather than 2.
 

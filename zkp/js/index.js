@@ -25,6 +25,9 @@ const {
   getProofHash,
   tokenUriHash,
   kycHash,
+  clawbackNullifier,
+  CLAWBACK_NULLIFIER_DOMAIN_TAG,
+  CLAWBACK_NULLIFIER_DOMAIN_TAG_PREIMAGE,
   bitsToBytes,
   bytesToBits,
   publicKeyFromSeed,
@@ -44,13 +47,25 @@ function loadCircuit(type) {
   return WitnessCalculator(buffer);
 }
 
+// Creates a note whose commitment binds both its owner and the clawback
+// authority that can seize it, as `zkp/circuits/lib/check-clawback-hashes.circom`
+// checks it.
+function newClawbackUTXO(value, ownerPublicKey, clawbackPublicKey, salt = newSalt()) {
+  const hash = Poseidon.poseidon6([BigInt(value), salt, ...ownerPublicKey, ...clawbackPublicKey]);
+  return { value, salt, hash };
+}
+
 module.exports = {
   loadCircuit,
   Poseidon,
   newSalt,
+  newClawbackUTXO,
   newEncryptionNonce,
   tokenUriHash,
   kycHash,
+  clawbackNullifier,
+  CLAWBACK_NULLIFIER_DOMAIN_TAG,
+  CLAWBACK_NULLIFIER_DOMAIN_TAG_PREIMAGE,
   poseidonDecrypt,
   encodeProof,
   getProofHash,
