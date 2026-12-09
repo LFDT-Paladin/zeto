@@ -18,8 +18,27 @@ import { readFileSync } from "fs";
 import * as path from "path";
 import { AbiCoder, BigNumberish, keccak256, toUtf8Bytes } from "ethers";
 import { groth16 } from "snarkjs";
-import { loadCircuit, encodeProof } from "zeto-js";
-import { User, UTXO, ZERO_UTXO, logger } from "./lib/utils";
+import {
+  loadCircuit,
+  encodeProof,
+  Poseidon,
+  kycHash,
+  newEncryptionNonce,
+} from "zeto-js";
+import {
+  Keypair,
+  formatPrivKeyForBabyJub,
+  stringifyBigInts,
+} from "maci-crypto";
+import { Merkletree, ZERO_HASH } from "@iden3/js-merkletree";
+import {
+  User,
+  UTXO,
+  ZERO_UTXO,
+  logger,
+  newNullifier,
+  computeClawbackNullifier,
+} from "./lib/utils";
 
 function provingKeysRoot() {
   const PROVING_KEYS_ROOT = process.env.PROVING_KEYS_ROOT;
@@ -463,4 +482,374 @@ export function calculateSpendHash(lockedInputs: UTXO[], lockedOutputs: UTXO[], 
 /// Mirror of `IZetoLockableCapability.computeCancelHash`.
 export function calculateCancelHash(lockedInputs: UTXO[], lockedOutputs: UTXO[], outputs: UTXO[], data: any) {
   return buildUnlockHash(lockedInputs, lockedOutputs, outputs, data, CANCEL_HASH_DOMAIN);
+}
+// Provers for the KYC, non-repudiation, freeze and clawback circuits. Each one
+// binds every note it spends or creates to `clawbackAuthority`, which also
+// authorizes a seizure.
+
+async function smtProof(smt: Merkletree, key: BigInt) {
+  const p = await smt.generateCircomVerifierProof(key, ZERO_HASH);
+  return { siblings: p.siblings.map((s) => s.bigInt()), root: p.root.bigInt() };
+}
+
+export const kycProof = (smt: Merkletree, pubKey: BigInt[]) =>
+  smtProof(smt, kycHash(pubKey));
+
+export const complianceProof = (smt: Merkletree, pubKey: BigInt[]) =>
+  smtProof(smt, Poseidon.poseidon2([pubKey[0], pubKey[1]]));
+
+export const utxoProof = (smt: Merkletree, hash: BigInt) => smtProof(smt, hash);
+
+// The clawback key each input slot commits to: its authority's key for a live
+// note, and (0, 0) for a disabled slot, which the circuits pad in-circuit.
+function inputClawbackPublicKeys(
+  inputCommitments: BigInt[],
+  inputAuthorities: User[],
+) {
+  return inputCommitments.map((c, i) =>
+    c === 0n ? [0n, 0n] : inputAuthorities[i].babyJubPublicKey,
+  );
+}
+
+export interface ProveResult {
+  nullifiers?: BigInt[];
+  ownerNullifiers?: BigInt[];
+  clawbackNullifiers: BigInt[];
+  outputCommitments: BigInt[];
+  utxosRoot?: BigInt;
+  enabledInputs?: number[];
+  encryptionNonce: BigNumberish;
+  ecdhPublicKey: BigNumberish[];
+  encRecv?: BigNumberish[];
+  encArb?: BigNumberish[];
+  encClawback: BigNumberish[];
+  changeCommitment?: BigInt;
+  encodedProof: object;
+}
+
+export async function generateProof(circuitName: string, witness: object) {
+  const circuit = await loadCircuit(circuitName);
+  const { provingKeyFile } = loadProvingKeys(circuitName);
+  const wtnsBin = await circuit.calculateWTNSBin(witness, true);
+  const { proof, publicSignals } = (await groth16.prove(
+    provingKeyFile,
+    wtnsBin,
+  )) as {
+    proof: BigNumberish[];
+    publicSignals: BigNumberish[];
+  };
+  return { encodedProof: encodeProof(proof), publicSignals };
+}
+
+export async function proveTransfer(
+  sender: User,
+  inputs: UTXO[],
+  outputs: UTXO[],
+  outputOwners: User[],
+  utxoSmt: Merkletree,
+  kycSmt: Merkletree,
+  compSmt: Merkletree,
+  arbiter: User,
+  clawbackAuthority: User,
+  ephKp: Keypair,
+  // The authority each input note binds. Defaults to `clawbackAuthority`,
+  // which every output binds.
+  inputAuthorities: User[] = inputs.map(() => clawbackAuthority),
+): Promise<ProveResult> {
+  const inputCommitments = inputs.map((u) => u.hash);
+  const nullifiers = inputs.map((u) =>
+    u.hash === 0n
+      ? ({ hash: 0n, value: 0, salt: 0n } as UTXO)
+      : newNullifier(u, sender),
+  );
+  const clawbackNullifiers = inputCommitments.map((c, i) =>
+    c === 0n
+      ? (0n as BigInt)
+      : computeClawbackNullifier(
+          sender.babyJubPrivateKey,
+          inputAuthorities[i].babyJubPublicKey,
+          c,
+        ),
+  );
+  const encryptionNonce = newEncryptionNonce() as BigNumberish;
+
+  const actors = [sender, ...outputOwners];
+  const kycProofs = await Promise.all(
+    actors.map((a) => kycProof(kycSmt, a.babyJubPublicKey)),
+  );
+  const compProofs = await Promise.all(
+    actors.map((a) => complianceProof(compSmt, a.babyJubPublicKey)),
+  );
+  const utxoProofs = await Promise.all(
+    inputCommitments.map((c) => utxoProof(utxoSmt, c)),
+  );
+
+  const { encodedProof, publicSignals } = await generateProof(
+    "anon_enc_nullifier_kyc_non_repudiation_freeze_clawback",
+    {
+      ownerNullifiers: nullifiers.map((n) => n.hash),
+      clawbackNullifiers,
+      inputCommitments,
+      inputValues: inputs.map((u) => BigInt(u.value || 0)),
+      inputSalts: inputs.map((u) => u.salt || 0n),
+      inputClawbackPublicKeys: inputClawbackPublicKeys(
+        inputCommitments,
+        inputAuthorities,
+      ),
+      inputOwnerPrivateKey: sender.formattedPrivateKey,
+      utxosRoot: utxoProofs[0].root,
+      utxosMerkleProof: utxoProofs.map((p) => p.siblings),
+      enabledInputs: nullifiers.map((n) => (n.hash !== 0n ? 1 : 0)),
+      identitiesRoot: kycProofs[0].root,
+      identitiesMerkleProof: kycProofs.map((p) => p.siblings),
+      complianceRoot: compProofs[0].root,
+      complianceMerkleProof: compProofs.map((p) => p.siblings),
+      outputCommitments: outputs.map((u) => u.hash),
+      outputValues: outputs.map((u) => BigInt(u.value || 0)),
+      outputSalts: outputs.map((u) => u.salt || 0n),
+      outputOwnerPublicKeys: outputOwners.map((o) => o.babyJubPublicKey),
+      arbiterPublicKey: arbiter.babyJubPublicKey,
+      clawbackAuthorityPublicKey: clawbackAuthority.babyJubPublicKey,
+      ...stringifyBigInts({
+        encryptionNonce,
+        ecdhPrivateKey: formatPrivKeyForBabyJub(ephKp.privKey),
+      }),
+    },
+  );
+
+  return {
+    nullifiers: nullifiers.map((n) => n.hash),
+    clawbackNullifiers,
+    outputCommitments: outputs.map((u) => u.hash),
+    utxosRoot: utxoProofs[0].root,
+    encryptionNonce,
+    ecdhPublicKey: publicSignals.slice(0, 2),
+    encRecv: publicSignals.slice(2, 10),
+    encArb: publicSignals.slice(10, 26),
+    encClawback: publicSignals.slice(26, 42),
+    encodedProof,
+  };
+}
+
+export async function proveDeposit(
+  outputs: UTXO[],
+  outputOwners: User[],
+  kycSmt: Merkletree,
+  compSmt: Merkletree,
+  arbiter: User,
+  clawbackAuthority: User,
+  ephKp: Keypair,
+): Promise<ProveResult> {
+  const encryptionNonce = newEncryptionNonce() as BigNumberish;
+  const kycProofs = await Promise.all(
+    outputOwners.map((o) => kycProof(kycSmt, o.babyJubPublicKey)),
+  );
+  const compProofs = await Promise.all(
+    outputOwners.map((o) => complianceProof(compSmt, o.babyJubPublicKey)),
+  );
+
+  const { encodedProof, publicSignals } = await generateProof(
+    "deposit_kyc_non_repudiation_freeze_clawback",
+    {
+      outputCommitments: outputs.map((u) => u.hash),
+      outputValues: outputs.map((u) => BigInt(u.value || 0)),
+      outputSalts: outputs.map((u) => u.salt || 0n),
+      outputOwnerPublicKeys: outputOwners.map((o) => o.babyJubPublicKey),
+      identitiesRoot: kycProofs[0].root,
+      identitiesMerkleProof: kycProofs.map((p) => p.siblings),
+      complianceRoot: compProofs[0].root,
+      complianceMerkleProof: compProofs.map((p) => p.siblings),
+      arbiterPublicKey: arbiter.babyJubPublicKey,
+      clawbackAuthorityPublicKey: clawbackAuthority.babyJubPublicKey,
+      ...stringifyBigInts({
+        encryptionNonce,
+        ecdhPrivateKey: formatPrivKeyForBabyJub(ephKp.privKey),
+      }),
+    },
+  );
+
+  // publicSignals[0] = amount (circuit output "out")
+  return {
+    clawbackNullifiers: [],
+    outputCommitments: outputs.map((u) => u.hash),
+    encryptionNonce,
+    ecdhPublicKey: publicSignals.slice(1, 3),
+    encRecv: publicSignals.slice(3, 11),
+    encArb: publicSignals.slice(11, 27),
+    encClawback: publicSignals.slice(27, 43),
+    encodedProof,
+  };
+}
+
+export async function proveWithdraw(
+  sender: User,
+  inputs: UTXO[],
+  changeOutput: UTXO,
+  amount: number,
+  utxoSmt: Merkletree,
+  kycSmt: Merkletree,
+  compSmt: Merkletree,
+  arbiter: User,
+  clawbackAuthority: User,
+  ephKp: Keypair,
+  // The address the contract will pay the ERC-20 to. It is a bound public
+  // signal, so a proof is only usable by the account that submits as this
+  // recipient. Defaults to the sender, who is the usual withdrawer.
+  recipient?: string,
+  // The authority each input note binds. Defaults to `clawbackAuthority`,
+  // which the change note binds.
+  inputAuthorities: User[] = inputs.map(() => clawbackAuthority),
+): Promise<ProveResult> {
+  const inputCommitments = inputs.map((u) => u.hash);
+  const ownerNullifiers = inputs.map((u) => newNullifier(u, sender).hash);
+  const clawbackNullifiers = inputCommitments.map((c, i) =>
+    computeClawbackNullifier(
+      sender.babyJubPrivateKey,
+      inputAuthorities[i].babyJubPublicKey,
+      c,
+    ),
+  );
+  const encryptionNonce = newEncryptionNonce() as BigNumberish;
+
+  // KYC/compliance: [sender, changeOutputOwner] — change always returns to sender
+  const actors = [sender, sender];
+  const kycProofs = await Promise.all(
+    actors.map((a) => kycProof(kycSmt, a.babyJubPublicKey)),
+  );
+  const compProofs = await Promise.all(
+    actors.map((a) => complianceProof(compSmt, a.babyJubPublicKey)),
+  );
+  const utxoProofs = await Promise.all(
+    inputCommitments.map((c) => utxoProof(utxoSmt, c)),
+  );
+
+  const { encodedProof, publicSignals } = await generateProof(
+    "withdraw_nullifier_kyc_non_repudiation_freeze_clawback",
+    {
+      amount,
+      ownerNullifiers,
+      clawbackNullifiers,
+      outputCommitments: [changeOutput.hash],
+      utxosRoot: utxoProofs[0].root,
+      identitiesRoot: kycProofs[0].root,
+      complianceRoot: compProofs[0].root,
+      enabledInputs: ownerNullifiers.map((n) => (n !== 0n ? 1 : 0)),
+      arbiterPublicKey: arbiter.babyJubPublicKey,
+      clawbackAuthorityPublicKey: clawbackAuthority.babyJubPublicKey,
+      recipient: BigInt(recipient ?? sender.ethAddress),
+      inputCommitments,
+      inputValues: inputs.map((u) => BigInt(u.value || 0)),
+      inputSalts: inputs.map((u) => u.salt || 0n),
+      inputClawbackPublicKeys: inputClawbackPublicKeys(
+        inputCommitments,
+        inputAuthorities,
+      ),
+      inputOwnerPrivateKey: sender.formattedPrivateKey,
+      utxosMerkleProof: utxoProofs.map((p) => p.siblings),
+      identitiesMerkleProof: kycProofs.map((p) => p.siblings),
+      complianceMerkleProof: compProofs.map((p) => p.siblings),
+      outputValues: [BigInt(changeOutput.value || 0)],
+      outputSalts: [changeOutput.salt || 0n],
+      outputOwnerPublicKeys: [sender.babyJubPublicKey],
+      ...stringifyBigInts({
+        encryptionNonce,
+        ecdhPrivateKey: formatPrivKeyForBabyJub(ephKp.privKey),
+      }),
+    },
+  );
+
+  return {
+    ownerNullifiers,
+    clawbackNullifiers,
+    outputCommitments: [changeOutput.hash],
+    changeCommitment: changeOutput.hash,
+    utxosRoot: utxoProofs[0].root,
+    encryptionNonce,
+    ecdhPublicKey: publicSignals.slice(0, 2),
+    encArb: publicSignals.slice(2, 18), // 16 elements (14-element plaintext)
+    encClawback: publicSignals.slice(18, 34), // 16 elements (14-element plaintext)
+    encodedProof,
+  };
+}
+
+// `clawbackAuthority` seizes the inputs. The outputs bind `currentAuthority`,
+// which defaults to the seizing authority.
+export async function proveForcedTransfer(
+  seizedOwner: User,
+  inputs: UTXO[],
+  outputs: UTXO[],
+  outputOwners: User[],
+  utxoSmt: Merkletree,
+  kycSmt: Merkletree,
+  compSmt: Merkletree,
+  arbiter: User,
+  clawbackAuthority: User,
+  ephKp: Keypair,
+  currentAuthority: User = clawbackAuthority,
+): Promise<ProveResult> {
+  const inputCommitments = inputs.map((u) => u.hash);
+  const clawbackNullifiers = inputCommitments.map((c) =>
+    computeClawbackNullifier(
+      clawbackAuthority.babyJubPrivateKey,
+      seizedOwner.babyJubPublicKey,
+      c,
+    ),
+  );
+  const enabledInputs = inputCommitments.map((c) => (c !== 0n ? 1 : 0));
+  const encryptionNonce = newEncryptionNonce() as BigNumberish;
+
+  // KYC/compliance: [seizedOwner, ...outputOwners]
+  const actors = [seizedOwner, ...outputOwners];
+  const kycProofs = await Promise.all(
+    actors.map((a) => kycProof(kycSmt, a.babyJubPublicKey)),
+  );
+  const compProofs = await Promise.all(
+    actors.map((a) => complianceProof(compSmt, a.babyJubPublicKey)),
+  );
+  const utxoProofs = await Promise.all(
+    inputCommitments.map((c) => utxoProof(utxoSmt, c)),
+  );
+
+  const { encodedProof, publicSignals } = await generateProof(
+    "forced_transfer_nullifier_kyc_non_repudiation_freeze_clawback",
+    {
+      clawbackNullifiers,
+      outputCommitments: outputs.map((u) => u.hash),
+      utxosRoot: utxoProofs[0].root,
+      identitiesRoot: kycProofs[0].root,
+      complianceRoot: compProofs[0].root,
+      enabledInputs,
+      seizureAuthorityPublicKey: clawbackAuthority.babyJubPublicKey,
+      arbiterPublicKey: arbiter.babyJubPublicKey,
+      clawbackAuthorityPublicKey: currentAuthority.babyJubPublicKey,
+      inputCommitments,
+      inputValues: inputs.map((u) => BigInt(u.value || 0)),
+      inputSalts: inputs.map((u) => u.salt || 0n),
+      seizedOwnerPublicKey: seizedOwner.babyJubPublicKey,
+      seizureAuthorityPrivateKey: clawbackAuthority.formattedPrivateKey,
+      utxosMerkleProof: utxoProofs.map((p) => p.siblings),
+      identitiesMerkleProof: kycProofs.map((p) => p.siblings),
+      complianceMerkleProof: compProofs.map((p) => p.siblings),
+      outputValues: outputs.map((u) => BigInt(u.value || 0)),
+      outputSalts: outputs.map((u) => u.salt || 0n),
+      outputOwnerPublicKeys: outputOwners.map((o) => o.babyJubPublicKey),
+      ...stringifyBigInts({
+        encryptionNonce,
+        ecdhPrivateKey: formatPrivKeyForBabyJub(ephKp.privKey),
+      }),
+    },
+  );
+
+  return {
+    clawbackNullifiers,
+    outputCommitments: outputs.map((u) => u.hash),
+    enabledInputs,
+    utxosRoot: utxoProofs[0].root,
+    encryptionNonce,
+    ecdhPublicKey: publicSignals.slice(0, 2),
+    encRecv: publicSignals.slice(2, 10),
+    encArb: publicSignals.slice(10, 26),
+    encClawback: publicSignals.slice(26, 42),
+    encodedProof,
+  };
 }
