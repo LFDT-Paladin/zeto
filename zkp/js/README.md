@@ -143,3 +143,13 @@ Proving time:  1.08 s
 
 ```
 
+# Freeze-clawback token helpers
+
+A client of the freeze-clawback token builds its notes and clawback nullifiers with these exports of `index.js`:
+
+- `newClawbackUTXO(value, ownerPublicKey, clawbackPublicKey)`: creates a note whose commitment binds the owner's public key and the clawback authority's public key, and returns its `value`, `salt`, and `hash`.
+- `clawbackNullifier(ecdhPrivKey, counterpartyPubKey, commitment)`: computes the clawback nullifier of a note. The owner passes its private key and the clawback authority's public key, and the clawback authority passes its private key and the owner's public key. Both get the same value.
+- `CLAWBACK_NULLIFIER_DOMAIN_TAG` and `CLAWBACK_NULLIFIER_DOMAIN_TAG_PREIMAGE`: the domain tag that every clawback nullifier hashes, and the string whose keccak256 hash, reduced modulo the BN254 scalar field, gives that tag.
+
+`npm t` runs the witness tests for the four freeze-clawback circuits. `npm run test:e2e` runs their proving tests in `integration-test/`, and needs `PROVING_KEYS_ROOT` and `CIRCUITS_ROOT`.
+

@@ -25,23 +25,24 @@ export function withZetoLockableLib(
   };
 }
 
+export function withNullifierStorageDeployer(
+  nullifierStorageDeployer: { target: string },
+  extra: Record<string, string> = {},
+): Record<string, string> {
+  return {
+    NullifierStorageDeployer: nullifierStorageDeployer.target,
+    ...extra,
+  };
+}
+
 export function smtLibraries(deps: {
   smtLib: { target: string };
   poseidon2: { target: string };
   poseidon3: { target: string };
-  poseidon5?: { target: string };
-  poseidon6?: { target: string };
 }): Record<string, string> {
-  const libs: Record<string, string> = {
+  return {
     SmtLib: deps.smtLib.target,
     PoseidonUnit2L: deps.poseidon2.target,
     PoseidonUnit3L: deps.poseidon3.target,
   };
-  if (deps.poseidon5) {
-    libs.PoseidonUnit5L = deps.poseidon5.target;
-  }
-  if (deps.poseidon6) {
-    libs.PoseidonUnit6L = deps.poseidon6.target;
-  }
-  return libs;
 }

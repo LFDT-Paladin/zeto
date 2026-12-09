@@ -129,6 +129,43 @@ contract ZetoTokenFactoryUpgradeable is
         return instance;
     }
 
+    /// @dev Deploys a fungible token that has no batch circuits. It needs the
+    ///   transfer, deposit, and withdraw verifiers, and no batch verifiers.
+    function deployZetoNonBatchFungibleToken(
+        string memory name,
+        string memory symbol,
+        string memory tokenImplementation,
+        address initialOwner
+    ) public returns (address) {
+        ZetoTokenFactoryStorage storage $ = _getZetoTokenFactoryStorage();
+        ImplementationInfo memory args = $.implementations[tokenImplementation];
+        require(
+            args.implementation != address(0),
+            "Factory: failed to find implementation"
+        );
+        require(
+            address(args.verifiers.depositVerifier) != address(0),
+            "Factory: depositVerifier address is required"
+        );
+        require(
+            address(args.verifiers.withdrawVerifier) != address(0),
+            "Factory: withdrawVerifier address is required"
+        );
+        address instance = Clones.clone(args.implementation);
+        require(
+            instance != address(0),
+            "Factory: failed to clone implementation"
+        );
+        (IZetoInitializable(instance)).initialize(
+            name,
+            symbol,
+            initialOwner,
+            args.verifiers
+        );
+        emit ZetoTokenDeployed(instance);
+        return instance;
+    }
+
     function deployZetoNonFungibleToken(
         string memory name,
         string memory symbol,
