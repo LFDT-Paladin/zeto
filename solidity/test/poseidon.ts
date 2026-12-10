@@ -23,12 +23,14 @@ const vectors = JSON.parse(
   readFileSync(path.join(__dirname, "../../zkp/js/test/data/primitives.json"), "utf8"),
 );
 
-// The same vectors are checked against the circom, JS and Go implementations.
+// The libraries come from the @iden3/contracts package (kaleido-io fork), which
+// has its own tests. This checks them as compiled with the settings of this
+// project, against the vectors that the circom, JS and Go implementations use.
 describe("Poseidon libraries", function () {
   for (const nInputs of [2, 3]) {
-    it(`PoseidonT${nInputs + 1} matches the shared test vectors`, async function () {
+    it(`PoseidonBLS12381T${nInputs + 1} matches the shared test vectors`, async function () {
       const lib: any = await (
-        await ethers.getContractFactory(`PoseidonT${nInputs + 1}`)
+        await ethers.getContractFactory(`PoseidonBLS12381T${nInputs + 1}`)
       ).deploy();
       const cases = vectors.poseidon.filter((v: any) => v.inputs.length === nInputs);
       expect(cases.length).to.be.greaterThan(0);

@@ -21,7 +21,7 @@ export default buildModule("testSmt", (m) => {
   const { smtLib, poseidon3 } = m.useModule(SmtLibModule);
   const testSmt = m.contract("TestSmt", [], {
     libraries: {
-      PoseidonT4: poseidon3,
+      PoseidonBLS12381T4: poseidon3,
       SmtLib: smtLib,
     },
   });

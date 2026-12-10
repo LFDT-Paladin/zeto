@@ -17,9 +17,9 @@ pragma solidity ^0.8.27;
 
 import {Ownable2StepUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol";
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
-import {PoseidonHasher} from "./hash/poseidon_hasher.sol";
-import {PoseidonT3} from "./hash/poseidon_t3.sol";
-import {PoseidonT4} from "./hash/poseidon_t4.sol";
+import {PoseidonBLS12381Hasher as PoseidonHasher} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381Hasher.sol";
+import {PoseidonBLS12381T3 as PoseidonT3} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T3.sol";
+import {PoseidonBLS12381T4 as PoseidonT4} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T4.sol";
 import {MAX_SMT_DEPTH} from "./interfaces/IZeto.sol";
 import {IZetoKyc} from "./interfaces/IZetoKyc.sol";
 

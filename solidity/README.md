@@ -42,21 +42,9 @@ npm test
 
 ### `@iden3/contracts` (nullifier / SMT)
 
-Tokens that use nullifiers depend on iden3’s Sparse Merkle Tree Solidity library. Only the tree logic comes from that package: the hashing is done by this repo's own Poseidon libraries (`contracts/lib/hash`), which work over the BLS12-381 scalar field and are plugged in through the library's `IHasher` interface. This workspace expects it at **`../../contracts`** relative to `solidity/` (see `package.json`: `"@iden3/contracts": "file:../../contracts"`).
+Tokens that use nullifiers depend on iden3’s Sparse Merkle Tree Solidity library. The fork of that package used here also has the Poseidon libraries over the BLS12-381 scalar field (`contracts/lib/hash/PoseidonBLS12381*.sol`), which are plugged into the tree through its `IHasher` interface. It is installed by **`npm install`** from the **`bls12-381`** branch of [kaleido-io/contracts](https://github.com/kaleido-io/contracts) (see `package.json`: `"@iden3/contracts": "github:kaleido-io/contracts#bls12-381"`); `package-lock.json` records the commit.
 
-Clone [kaleido-io/contracts](https://github.com/kaleido-io/contracts) (branch **`keccak256`**) next to the **zeto** repo root so the layout is:
-
-```text
-contracts/          # iden3 SMT package (branch keccak256)
-  package.json
-  ...
-zeto/
-  solidity/
-  zkp/
-  ...
-```
-
-Run **`npm install`** in the **`contracts`** checkout so the file dependency resolves.
+To pick up new commits from that branch, run **`npm update @iden3/contracts`**.
 
 ## Deploying token contracts
 

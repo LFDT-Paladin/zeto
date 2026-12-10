@@ -21,7 +21,7 @@ import {Commonlib} from "../common/common.sol";
 import {Util} from "../common/util.sol";
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
 import {IHasher} from "@iden3/contracts/contracts/interfaces/IHasher.sol";
-import {PoseidonHasher} from "../hash/poseidon_hasher.sol";
+import {PoseidonBLS12381Hasher as PoseidonHasher} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381Hasher.sol";
 import {BaseStorage} from "./base.sol";
 
 contract NullifierStorage is BaseStorage {

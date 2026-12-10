@@ -16,7 +16,7 @@
 pragma solidity ^0.8.27;
 
 import {Arrays} from "@openzeppelin/contracts/utils/Arrays.sol";
-import {PoseidonT4} from "../hash/poseidon_t4.sol";
+import {PoseidonBLS12381T4 as PoseidonT4} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T4.sol";
 
 library Util {
     function sortCommitments(

@@ -65,18 +65,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Using the `keccak256` branch of the `kaleido-io/contracts` repository
-      # which is a fork of the `iden3/contracts` repository with the `keccak256` hash function
-      # used for the Sparse Merkle Tree, with breaking changes since Poseidon is no longer the default.
-      - name: Checkout iden3/contracts
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          repository: kaleido-io/contracts
-          ref: keccak256
-          path: contracts
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: Setup temp dir for the artifacts
         run: |
           mkdir -p ${{ runner.temp }}/zeto-artifacts

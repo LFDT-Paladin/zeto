@@ -16,7 +16,7 @@
 pragma solidity ^0.8.27;
 
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
-import {PoseidonT4} from "../lib/hash/poseidon_t4.sol";
+import {PoseidonBLS12381T4 as PoseidonT4} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T4.sol";
 
 /// @title TestSmt
 /// @notice Standalone harness for poking at the {SmtLib} sparse Merkle tree

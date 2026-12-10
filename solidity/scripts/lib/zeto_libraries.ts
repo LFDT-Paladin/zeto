@@ -32,7 +32,7 @@ export function smtLibraries(deps: {
 }): Record<string, string> {
   return {
     SmtLib: deps.smtLib.target,
-    PoseidonT3: deps.poseidon2.target,
-    PoseidonT4: deps.poseidon3.target,
+    PoseidonBLS12381T3: deps.poseidon2.target,
+    PoseidonBLS12381T4: deps.poseidon3.target,
   };
 }

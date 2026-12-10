@@ -17,9 +17,10 @@
 import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
 
 export const SmtLibModule = buildModule("SmtLib", (m) => {
-  // Poseidon over the BLS12-381 scalar field, for 2 and 3 inputs
-  const poseidon2 = m.library("PoseidonT3");
-  const poseidon3 = m.library("PoseidonT4");
+  // Poseidon over the BLS12-381 scalar field, for 2 and 3 inputs, from the
+  // @iden3/contracts package (kaleido-io fork)
+  const poseidon2 = m.library("PoseidonBLS12381T3");
+  const poseidon3 = m.library("PoseidonBLS12381T4");
   const smtLib = m.contract("SmtLib", []);
   return { smtLib, poseidon2, poseidon3 };
 });
