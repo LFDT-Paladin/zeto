@@ -1,10 +1,10 @@
 # Zeto toolkit golang library
 
-Golang implementation of Sparse Merkle Tree that is optimized for managing an append-only tree, and is able to generate proofs to be used as private inputs to a circom-based proof generator. The project also includes an end-to-end integration test that demonstrates how to use the go-rapidsnark library to generate zkSNARK proofs with WASM based circuit runtimes.
+Golang implementation of Sparse Merkle Tree that is optimized for managing an append-only tree, and is able to generate proofs to be used as private inputs to a circom-based proof generator. The project also includes an end-to-end integration test that demonstrates how to calculate witnesses with the WASM based circuit runtimes, and how to generate zkSNARK proofs with the prover of the SDK, in the `pkg/prover` package.
 
 ## Prerequisites
 
-This library requires Go version **1.23**.
+This library requires Go version **1.26.8** or later.
 
 ## Running the unit tests for the Spark Merkle Tree implementation
 
@@ -44,7 +44,7 @@ The test suite supports the following environment variables:
 #### Required
 
 - `ZETO_CONTRACT_ADDRESS`: Address of the deployed Zeto contract
-- `ZETO_CONTRACT_NAME`: Zeto_Anon, Zeto_AnonNullifier or Zeto_AnonNullifierQurrency
+- `ZETO_CONTRACT_NAME`: Zeto_Anon or Zeto_AnonNullifier
 
 #### Optional
 

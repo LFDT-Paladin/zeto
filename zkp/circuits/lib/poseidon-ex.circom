@@ -1,6 +1,6 @@
 pragma circom 2.2.2;
 
-include "../node_modules/circomlib/circuits/poseidon.circom";
+include "../node_modules/circomlib/circuits/poseidon_bls12381.circom";
 
 template TestPoseidonEx() {
   signal input inputs[4];

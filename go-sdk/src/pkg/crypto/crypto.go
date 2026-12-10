@@ -19,38 +19,69 @@ package crypto
 import (
 	"math/big"
 
+	"github.com/LFDT-Paladin/smt/pkg/crypto/bls12381"
+	smtcore "github.com/LFDT-Paladin/smt/pkg/utxo/core"
 	"github.com/LFDT-Paladin/zeto/go-sdk/internal/crypto"
-	"github.com/iden3/go-iden3-crypto/babyjub"
 )
 
-func NewEncryptionNonce() *big.Int {
-	return crypto.NewEncryptionNonce()
+// Point is a point of Jubjub, the twisted Edwards curve whose base field is
+// the field of the circuits.
+type Point = crypto.Point
+
+// PublicKey is a point of the prime subgroup of the curve.
+type PublicKey = crypto.PublicKey
+
+// PrivateKey is 32 bytes of secret key material. Its Scalar() is the private
+// key in the form the circuits use.
+type PrivateKey = crypto.PrivateKey
+
+// NewPrivateKey generates a random private key.
+func NewPrivateKey() PrivateKey {
+	return crypto.NewPrivateKey()
 }
 
-func PoseidonEncrypt(msg []*big.Int, key []*big.Int, nonce *big.Int) ([]*big.Int, error) {
-	return crypto.PoseidonEncrypt(msg, key, nonce)
+// PublicKeyFromScalar derives the public key from a private key scalar, which
+// must be below SubgroupOrder().
+func PublicKeyFromScalar(scalar *big.Int) (*PublicKey, error) {
+	return crypto.PublicKeyFromScalar(scalar)
 }
 
-func PoseidonDecrypt(ciphertext []*big.Int, key []*big.Int, nonce *big.Int, length int) ([]*big.Int, error) {
-	return crypto.PoseidonDecrypt(ciphertext, key, nonce, length)
+// SubgroupOrder returns the order of the prime subgroup of the curve.
+func SubgroupOrder() *big.Int {
+	return crypto.SubgroupOrder()
 }
 
-func GenerateECDHSharedSecret(privKey *babyjub.PrivateKey, pubKey *babyjub.PublicKey) *babyjub.Point {
-	return crypto.GenerateECDHSharedSecret(privKey, pubKey)
+// FieldModulus returns the prime of the field that the circuits work in.
+func FieldModulus() *big.Int {
+	return crypto.FieldModulus()
 }
 
-func BytesToBits(data []byte) []uint8 {
-	return crypto.BytesToBits(data)
+// IsFieldElement tells whether v is in the range [0, FieldModulus()).
+func IsFieldElement(v *big.Int) bool {
+	return crypto.IsFieldElement(v)
 }
 
-func BitsToBytes(bits []uint8) ([]byte, error) {
-	return crypto.BitsToBytes(bits)
+// Poseidon hashes field elements, as the Poseidon circuit template does.
+func Poseidon(inputs ...*big.Int) (*big.Int, error) {
+	return crypto.Poseidon(inputs...)
 }
 
-func RecoverMlkemCiphertextBytes(ciphertext []string) ([]byte, error) {
-	return crypto.RecoverMlkemCiphertextBytes(ciphertext)
+// PoseidonEx returns the first nOuts elements of the permuted Poseidon state,
+// as the PoseidonEx circuit template does.
+func PoseidonEx(inputs []*big.Int, nOuts int) ([]*big.Int, error) {
+	return crypto.PoseidonEx(inputs, nOuts)
 }
 
-func PublicKeyFromSeed(seed []byte) (*babyjub.Point, error) {
-	return crypto.PublicKeyFromSeed(seed)
+// PoseidonHasher is the Poseidon hash of the Zeto circuits in the form that a
+// sparse merkle tree takes its hash function: the Hasher and FieldHasher
+// interfaces of the github.com/LFDT-Paladin/smt module, which implements it.
+type PoseidonHasher = smtcore.FieldHasher
+
+func NewPoseidonHasher() PoseidonHasher {
+	return bls12381.NewPoseidonHasher()
+}
+
+// NewSalt returns a random element of the field of the circuits.
+func NewSalt() *big.Int {
+	return crypto.NewSalt()
 }

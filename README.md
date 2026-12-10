@@ -3,12 +3,12 @@
 Zeto implements several practical smart contracts on EVM for privacy-preserving fungible and non-fungible tokens that achieve the following security properties, enforced with zero-knowledge proofs:
 
 - **Anonymity** of sender and receiver
-- **Encrypted secrets** stored within transactions
 - **History masking**
 - **KYC** (know your customer)
-- **Non-repudiation** with respect to a trusted auditing authority, specified at contract-creation time
 
 We provide a variety of token implementations that achieve targeted subsets of these properties. Each token is provided in two variants: one which accepts 2 input UTXOs and 2 output UTXOs per transaction, and a corresponding `_batch` version accepting 10 inputs and outputs per transaction, albeit with higher ZKP overhead.
+
+A token that also stores **encrypted secrets** within transactions, using post-quantum encryption, builds on Zeto in the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository.
 
 Refer to the [Zeto website](https://lfdt-paladin.github.io/zeto/latest/) for more information.
 
@@ -19,7 +19,7 @@ There are 4 subprojects. Navigate to each subproject to run the tests and learn 
 - [Javascript library for proof generation](./zkp/js/): For getting started, **build this first.** This library pre-compiles all included circuits, and initializes ZK proof secrets _for testing purposes only._
 - [ZKP circuits](./zkp/circuits/): Core zero-knowledge proofs for enforcing the required security goals.
 - [Zeto token implementations in Solidity](./solidity/): Solidity contracts for all ZKP-based Zeto privacy patterns, including examples of deployment in a test environment.
-- [Golang SDK](./go-sdk/): An interface to interact with Zeto tokens in golang. This includes a Sparse Merkle Tree implementation, Babyjubjub key manipulations, and proof generation via compiled circom circuits in WASM format.
+- [Golang SDK](./go-sdk/): An interface to interact with Zeto tokens in golang. This includes a Sparse Merkle Tree implementation, Jubjub key manipulations, and proof generation via compiled circom circuits in WASM format.
 
 # How to use
 

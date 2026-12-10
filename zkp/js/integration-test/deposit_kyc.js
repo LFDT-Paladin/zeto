@@ -16,14 +16,14 @@
 
 const { expect } = require("chai");
 const { groth16 } = require("snarkjs");
-const { genKeypair } = require("maci-crypto");
+const { genKeypair } = require("../index.js");
 const { Poseidon, newSalt, loadCircuit } = require("../index.js");
 const { loadProvingKeys } = require("./utils.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 
 const poseidonHash = Poseidon.poseidon4;
 const poseidonHash2 = Poseidon.poseidon2;

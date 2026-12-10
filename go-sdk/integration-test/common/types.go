@@ -4,10 +4,9 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/LFDT-Paladin/smt/pkg/crypto"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/core"
 	"github.com/LFDT-Paladin/zeto/go-sdk/internal/testutils"
-	"github.com/iden3/go-iden3-crypto/poseidon"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
 )
 
 type Signals struct {
@@ -41,7 +40,7 @@ func NewSignals(sender, receiver *testutils.User, isBatch bool, db core.Storage,
 	s.InputSalts = make([]*big.Int, 0, size)
 	for _, value := range s.InputValues {
 		salt := crypto.NewSalt()
-		commitment, _ := poseidon.Hash([]*big.Int{value, salt, sender.PublicKey.X, sender.PublicKey.Y})
+		commitment, _ := crypto.Poseidon(value, salt, sender.PublicKey.X, sender.PublicKey.Y)
 		s.InputCommitments = append(s.InputCommitments, commitment)
 		s.InputSalts = append(s.InputSalts, salt)
 	}
@@ -49,7 +48,7 @@ func NewSignals(sender, receiver *testutils.User, isBatch bool, db core.Storage,
 	s.Nullifiers = make([]*big.Int, 0, size)
 	for j, value := range s.InputValues {
 		salt := s.InputSalts[j]
-		nullifier, _ := poseidon.Hash([]*big.Int{value, salt, sender.PrivateKeyBigInt})
+		nullifier, _ := crypto.Poseidon(value, salt, sender.PrivateKeyBigInt)
 		s.Nullifiers = append(s.Nullifiers, nullifier)
 	}
 
@@ -57,7 +56,7 @@ func NewSignals(sender, receiver *testutils.User, isBatch bool, db core.Storage,
 	s.OutputSalts = make([]*big.Int, 0, size)
 	for _, value := range s.OutputValues {
 		salt := crypto.NewSalt()
-		commitment, _ := poseidon.Hash([]*big.Int{value, salt, receiver.PublicKey.X, receiver.PublicKey.Y})
+		commitment, _ := crypto.Poseidon(value, salt, receiver.PublicKey.X, receiver.PublicKey.Y)
 		s.OutputCommitments = append(s.OutputCommitments, commitment)
 		s.OutputSalts = append(s.OutputSalts, salt)
 	}

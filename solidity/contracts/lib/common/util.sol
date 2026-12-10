@@ -16,7 +16,7 @@
 pragma solidity ^0.8.27;
 
 import {Arrays} from "@openzeppelin/contracts/utils/Arrays.sol";
-import {PoseidonUnit3L} from "@iden3/contracts/contracts/lib/Poseidon.sol";
+import {PoseidonBLS12381T4 as PoseidonT4} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T4.sol";
 
 library Util {
     function sortCommitments(
@@ -35,6 +35,6 @@ library Util {
         uint256 value
     ) internal pure returns (uint256) {
         uint256[3] memory params = [index, value, uint256(1)];
-        return PoseidonUnit3L.poseidon(params);
+        return PoseidonT4.poseidon(params);
     }
 }

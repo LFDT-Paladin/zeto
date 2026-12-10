@@ -57,18 +57,6 @@ jobs:
           name: ${{ needs.setup-prerequisites.outputs.artifacts-name }}
           path: ${{ runner.temp }}/zeto-artifacts
 
-      # Using the `keccak256` branch of the `kaleido-io/contracts` repository
-      # which is a fork of the `iden3/contracts` repository with the `keccak256` hash function
-      # used for the Sparse Merkle Tree, with breaking changes since Poseidon is no longer the default.
-      - name: Checkout iden3/contracts
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          repository: kaleido-io/contracts
-          ref: keccak256
-          path: contracts
-          fetch-depth: 0
-          persist-credentials: false
-
       - name: Build contracts
         working-directory: zeto/solidity
         run: |
@@ -79,8 +67,7 @@ jobs:
         working-directory: ${{ runner.temp }}/zeto-artifacts
         run: |
           tar -czvf zeto-wasm.tar.gz **/*.wasm
-          tar --exclude='*qurrency*' -czvf zeto-test-proving-keys.tar.gz *.zkey *-vkey.json
-          tar -czvf zeto-qurrency-test-proving-keys.tar.gz *qurrency*.zkey *qurrency*-vkey.json
+          tar -czvf zeto-test-proving-keys.tar.gz *.zkey *-vkey.json
 
       - name: Create contract archives
         working-directory: zeto/solidity
@@ -96,7 +83,6 @@ jobs:
           path: |
             ${{ runner.temp }}/zeto-artifacts/zeto-wasm*.tar.gz
             ${{ runner.temp }}/zeto-artifacts/zeto-test-proving-keys*.tar.gz
-            ${{ runner.temp }}/zeto-artifacts/zeto-qurrency-test-proving-keys*.tar.gz
             ${{ runner.temp }}/zeto-artifacts/zeto-contracts*.tar.gz
 
   create-release:

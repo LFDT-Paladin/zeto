@@ -11,12 +11,12 @@
 - Party B sends transaction `Tx2` to transfer some value to party C. This works the same as `Tx1`
 - All parties get the commitments, `#1, #2, ... #7`, from the onchain events
 
-The above diagram illustrates that the secrets are transmitted from the sender to the receiver in an off-chain secure channel. Other means of sharing the secrets are avaiable in Zeto token implementations. For instance, the [Zeto_AnonEnc](https://github.com/LFDT-Paladin/zeto/blob/main/solidity/contracts/zeto_anon_enc.sol) implementation includes encrypted secrets in the transaction input, and emits an event with the encrypted values. The encrypted values can only be decrypted by the receiver.
+The above diagram illustrates that the secrets are transmitted from the sender to the receiver in an off-chain secure channel. Other means of sharing the secrets are avaiable in Zeto token implementations. For instance, the [Zeto_AnonNullifierQurrency](https://github.com/LFDT-Paladin/zeto-qurrency) implementation, which builds on Zeto in its own repository, includes encrypted secrets in the transaction input, and emits an event with the encrypted values. The encrypted values can only be decrypted by the designated audit authority.
 
 ## EC Cryptography
 
-Performing key pair operations, such as deriving the public key from the private key, in the ZKP circuit requires ZKP-friendly curves, for which we picked [Babyjubjub](https://docs.iden3.io/publications/pdfs/Baby-Jubjub.pdf) instead of the regular Ethereum curve (secp256k1).
+Performing key pair operations, such as deriving the public key from the private key, in the ZKP circuit requires ZKP-friendly curves, for which we picked [Jubjub](https://zips.z.cash/protocol/protocol.pdf#jubjub), the twisted Edwards curve defined over the scalar field of the BLS12-381 pairing curve that the proofs use, instead of the regular Ethereum curve (secp256k1).
 
 ## Transaction Signing
 
-Another implication to the usage of ZKPs as transaction validity proof and the usage of the Babyjubjub curve, is that the signer of the transaction, eg. `msg.sender`, no longer bears the same significance as in other token implementations such as ERC20, ERC721, where the signer's EVM account address holds the actual assets. In Zeto tokens, it's the Babyjubjub public keys that hold the entitlement to spend the tokens. In fact, the applications are encouraged to use a different signing key for each transaction, to avoid leaking transaction behaviors and breaking anonymity.
+Another implication to the usage of ZKPs as transaction validity proof and the usage of the Jubjub curve, is that the signer of the transaction, eg. `msg.sender`, no longer bears the same significance as in other token implementations such as ERC20, ERC721, where the signer's EVM account address holds the actual assets. In Zeto tokens, it's the Jubjub public keys that hold the entitlement to spend the tokens. In fact, the applications are encouraged to use a different signing key for each transaction, to avoid leaking transaction behaviors and breaking anonymity.

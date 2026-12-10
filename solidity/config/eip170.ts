@@ -12,12 +12,7 @@ export const EIP170_BYTE_LIMIT = 24_576;
  * Remove names from this list as implementations are brought under the limit.
  */
 export const EIP170_EXEMPT_CONTRACTS: readonly string[] = [
-  "Zeto_AnonEncNullifier",
-  "Zeto_AnonEncNullifierKyc",
-  "Zeto_AnonEncNullifierNonRepudiation",
   "Zeto_AnonNullifierBurnable",
-  "Zeto_AnonNullifierQurrency",
-  "Groth16Verifier_AnonEncNullifierNonRepudiationBatch",
 ] as const;
 
 export const EIP170_EXEMPT_CONTRACTS_SET = new Set<string>(

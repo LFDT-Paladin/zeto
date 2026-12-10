@@ -17,13 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
   ZERO_HASH,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 const { Poseidon, newSalt, tokenUriHash } = require("../index.js");
 
 const SMT_HEIGHT = 64;
@@ -40,14 +40,12 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity using n
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/nf_anon_nullifier_transfer.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/nf_anon_nullifier_transfer.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;
@@ -194,9 +192,9 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity using n
       err = e;
     }
     // console.log(err);
-    expect(err).to.match(/Error in template Zeto_319 line: 56/);
+    expect(err).to.match(/Error in template Zeto_\d+ line: 55/);
     expect(err).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_88 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 
@@ -262,9 +260,9 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity using n
       err = e;
     }
     // console.log(err);
-    expect(err).to.match(/Error in template Zeto_319 line: 56/);
+    expect(err).to.match(/Error in template Zeto_\d+ line: 55/);
     expect(err).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_88 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 
@@ -331,7 +329,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity using n
     }
     // console.log(err);
     expect(err).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_88 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 
@@ -398,7 +396,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity using n
     }
     // console.log(err);
     expect(err).to.match(
-      /Error in template CheckHashesForTokenIdAndUri_88 line: 51/,
+      /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
   });
 });

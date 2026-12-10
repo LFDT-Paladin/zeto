@@ -132,9 +132,6 @@ Proving time:  1.08 s
     ✔ should fail to generate a witness because of invalid input commitments
     ✔ should fail to generate a witness because of invalid output commitments
 
-  Ecdh circuit tests
-    ✔ should generate the shared secret in the proof circuit, which can be reproduced by the receiver
-
   Encryption circuit tests
     ✔ should generate the cipher text in the proof circuit, which can be decrypted by the receiver (48ms)
 

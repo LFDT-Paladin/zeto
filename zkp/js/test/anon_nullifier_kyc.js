@@ -17,13 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
   ZERO_HASH,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 const { Poseidon, newSalt, kycHash } = require("../index.js");
 
 const SMT_HEIGHT_UTXO = 64;
@@ -42,14 +42,12 @@ describe("main circuit tests for Zeto fungible tokens with anonymity, KYC, using
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/anon_nullifier_kyc_transfer.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/anon_nullifier_kyc_transfer.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;
@@ -412,7 +410,7 @@ describe("main circuit tests for Zeto fungible tokens with anonymity, KYC, using
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckSMTProof_253 line: 38/);
+    expect(error).to.match(/Error in template CheckSMTProof_\d+ line: 40/);
   });
 });
 
@@ -433,14 +431,12 @@ describe("main circuit tests for Zeto fungible tokens with anonymity, KYC, using
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/anon_nullifier_kyc_transferLocked.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/anon_nullifier_kyc_transferLocked.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;

@@ -21,7 +21,7 @@ import (
 	"time"
 
 	"github.com/LFDT-Paladin/zeto/go-sdk/integration-test/common"
-	"github.com/iden3/go-rapidsnark/prover"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/prover"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -43,7 +43,7 @@ func (s *E2ETestSuite) TestZeto_deposit_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), witnessBin)
 
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	elapsedTime := time.Since(startTime)
 	fmt.Printf("Proving time: %s\n", elapsedTime)
 	assert.NoError(s.T(), err)

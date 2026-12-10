@@ -24,8 +24,8 @@ import {
 import { expect } from "chai";
 import { loadCircuit, encodeProof, Poseidon } from "zeto-js";
 import { groth16 } from "snarkjs";
-import { stringifyBigInts } from "maci-crypto";
-import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
+import { stringifyBigInts } from "zeto-js";
+import { Merkletree, InMemoryDB, str2Bytes } from "zeto-js";
 import {
   User,
   UTXO,
@@ -167,8 +167,8 @@ describe("Shield USDC balances, transact in privacy, and withdraw back to USDC",
     const hash = Poseidon.poseidon4([
       BigInt(receivedValue),
       receivedSalt,
-      Bob.babyJubPublicKey[0],
-      Bob.babyJubPublicKey[1],
+      Bob.publicKey[0],
+      Bob.publicKey[1],
     ]);
     // per convention, the first UTXO in the event is the one sent to the receiver (Bob)
     expect(incomingUTXOs[0]).to.equal(hash);
@@ -323,7 +323,7 @@ describe("Shield USDC balances, transact in privacy, and withdraw back to USDC",
     ) as BigNumberish[];
     const outputValues = outputs.map((output) => BigInt(output.value || 0n));
     const outputOwnerPublicKeys: BigNumberish[][] = owners.map(
-      (owner) => owner.babyJubPublicKey,
+      (owner) => owner.publicKey,
     ) as BigNumberish[][];
 
     const startWitnessCalculation = Date.now();
@@ -367,7 +367,7 @@ describe("Shield USDC balances, transact in privacy, and withdraw back to USDC",
 
 function encodeToBytes(root: any, proof: any) {
   return new AbiCoder().encode(
-    ["uint256 root", "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["uint256 root", "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [root, proof],
   );
 }

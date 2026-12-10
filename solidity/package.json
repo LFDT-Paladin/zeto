@@ -17,21 +17,17 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@iden3/js-merkletree": "^1.2.0",
     "@nomicfoundation/hardhat-chai-matchers": "^2.0.6",
     "@nomicfoundation/hardhat-ignition-ethers": "^0.15.0",
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
-    "circomlibjs": "^0.1.7",
     "hardhat-contract-sizer": "^2.10.1",
-    "maci-crypto": "1.1.1",
-    "mlkem": "^2.3.1",
     "prettier": "^3.3.3",
     "snarkjs": "0.7.5",
     "tslog": "^4.10.2",
     "zeto-js": "file:../zkp/js"
   },
   "dependencies": {
-    "@iden3/contracts": "file:../../contracts",
+    "@iden3/contracts": "github:kaleido-io/contracts#bls12-381",
     "@openzeppelin/contracts": "^5.1.0",
     "@openzeppelin/contracts-upgradeable": "^5.0.2",
     "@openzeppelin/hardhat-upgrades": "^3.2.1",

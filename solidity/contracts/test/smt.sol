@@ -16,14 +16,14 @@
 pragma solidity ^0.8.27;
 
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
-import {PoseidonUnit3L} from "@iden3/contracts/contracts/lib/Poseidon.sol";
+import {PoseidonBLS12381T4 as PoseidonT4} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T4.sol";
 
 /// @title TestSmt
 /// @notice Standalone harness for poking at the {SmtLib} sparse Merkle tree
 ///         library used by the nullifier-based Zeto storage. Not part of the
 ///         production tree; intended for unit tests that need to compare
 ///         on-chain SMT behavior against an off-chain reference (e.g. the
-///         js-merkletree library) without spinning up a full Zeto token.
+///         zeto-js Merkletree) without spinning up a full Zeto token.
 contract TestSmt {
     using SmtLib for SmtLib.Data;
 
@@ -60,6 +60,6 @@ contract TestSmt {
         uint256 value
     ) internal pure returns (uint256) {
         uint256[3] memory params = [index, value, uint256(1)];
-        return PoseidonUnit3L.poseidon(params);
+        return PoseidonT4.poseidon(params);
     }
 }

@@ -23,7 +23,7 @@ import {
 } from "ethers";
 import { expect } from "chai";
 import { loadCircuit } from "zeto-js";
-import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
+import { Merkletree, InMemoryDB, str2Bytes } from "zeto-js";
 import zkEscrowModule from "../../ignition/modules/test/escrow2";
 import { prepareProof as prepareNullifierUnlockedProof } from "../lib/anon_nullifier_helpers";
 // The locked-input transition for Zeto_AnonNullifier reuses the simple
@@ -289,7 +289,7 @@ describe("Escrow flow for payment with Zeto_AnonNullifier", function () {
 // `(uint256 root, Commonlib.Proof)`. Used for the createLock proof.
 function encodeUnlockedProof(root: any, proof: any) {
   return new AbiCoder().encode(
-    ["uint256 root", "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["uint256 root", "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [root, proof],
   );
 }
@@ -300,7 +300,7 @@ function encodeUnlockedProof(root: any, proof: any) {
 // is needed). Used for the spendLock / approvePayment proof.
 function encodeLockedProof(proof: any) {
   return new AbiCoder().encode(
-    ["tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [proof],
   );
 }

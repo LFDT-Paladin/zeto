@@ -19,7 +19,7 @@ include "../lib/check-positive.circom";
 include "../lib/check-hashes.circom";
 include "../lib/check-sum.circom";
 include "../lib/kyc.circom";
-include "../node_modules/circomlib/circuits/babyjub.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 // transferLocked for the KYC nullifier-based token.
@@ -50,8 +50,7 @@ template transferLocked(nInputs, nOutputs, nIdentitiesSMTLevels) {
   signal input inputCommitments[nInputs];
   signal input inputValues[nInputs];
   signal input inputSalts[nInputs];
-  // must be properly hashed and trimmed to be compatible with the BabyJub curve.
-  // Reference: https://github.com/iden3/circomlib/blob/master/test/babyjub.js#L103
+  // a scalar below the order of the prime subgroup of the Jubjub curve
   signal input inputOwnerPrivateKey;
   signal input identitiesRoot;
   signal input identitiesMerkleProof[nOutputs + 1][nIdentitiesSMTLevels];
@@ -65,7 +64,7 @@ template transferLocked(nInputs, nOutputs, nIdentitiesSMTLevels) {
   // the sender really owns the private key for the input
   // UTXOs.
   var inputOwnerPubKeyAx, inputOwnerPubKeyAy;
-  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) = BabyPbk()(in <== inputOwnerPrivateKey);
+  (inputOwnerPubKeyAx, inputOwnerPubKeyAy) = JubjubPbk()(in <== inputOwnerPrivateKey);
 
   CheckPositive(nOutputs)(outputValues <== outputValues);
 

@@ -1,12 +1,16 @@
 # Zeto_AnonNullifierQurrency
 
+!!! note "Hosted in a separate repository"
+
+    This token is experimental and is not part of the Zeto repository or its releases. Its circuits, contract, verifiers and tests are in the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository, which builds on Zeto. The file paths and commands on this page refer to that repository.
+
 | Anonymity          | History Masking    | Encryption         | KYC | Non-repudiation | Gas Cost (estimate) |
 | ------------------ | ------------------ | ------------------ | --- | --------------- | ------------------- |
 | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | -   | -               | 2,066,430           |
 
 ![pqc](../images/pqc-dark-100px.png)
 
-This implementation builds on top of the `anon_nullifiers` to add post-quantum cryptography inside the circuit to encrypt sensitive information for a designated authority, such as a regulator, for auditing purposes.
+This implementation, hosted in the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository, builds on top of the `anon_nullifiers` to add post-quantum cryptography inside the circuit to encrypt sensitive information for a designated authority, such as a regulator, for auditing purposes.
 
 To implement post-quantum secure encryption, these circuits use the public key encryption scheme in ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism), which is derived from the CRYSTALS-KYBER algorithm. This algorithm has been selected by NIST for standardization of post-quantum secure encryption, meaning even quantum computers cannot break the cryptosystem.
 
@@ -27,7 +31,7 @@ The statements in the proof include:
 - each value in the output commitments must be a positive number in the range 0 ~ (2\*\*100 - 1)
 - the sum of the nullified values match the sum of output values
 - the hashes in the output match the hash(value, salt, owner public key) formula
-- the sender possesses the private BabyJubjub key, whose public key is part of the pre-image of the input commitment hashes, which match the corresponding nullifiers
+- the sender possesses the private Jubjub key, whose public key is part of the pre-image of the input commitment hashes, which match the corresponding nullifiers
 - the nullifiers represent input commitments that are included in a Sparse Merkle Tree represented by the root hash
 - the auditing authority's public key was correctly used in the ML-KEM encapsulation protocol, resulting in the ciphertext for decapsulation
 - the shared secret, resulted from the above ML-KEM encapsulation protocol, was correctly used to encrypt the secrets in the transaction outputs
@@ -58,7 +62,7 @@ const mlkem = new MlKem512();
 const [ek, dk] = await mlkem.generateKeyPair();
 ```
 
-Securely store `dk` to use in audits. (In particular, auditing requires the first 768 bytes of `dk`, which corresponds to the private key of the PKE scheme.) Then setup the `kyber.circom` circuit inside `zkp/circuits/lib/kyber` with the following steps.
+Securely store `dk` to use in audits. (In particular, auditing requires the first 768 bytes of `dk`, which corresponds to the private key of the PKE scheme.) Then setup the `kyber.circom` circuit inside `zkp/circuits/lib/kyber` of the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository with the following steps.
 
 1. Separate `ek` into `t` (the first 768 bytes) and `rho` (the remaining 32 bytes).
 2. For each 384-byte half `ti` of `t`, compute `polyFromBytes(ti)`. This is the `mlkem` implementation of $\mathsf{ByteDecode}_{12}$ from the ML-KEM specification. It decodes the two halves of `t` back into arrays of integers. These two arrays can be inserted as `t[0]` and `t[1]` inside the `kyber_enc` circuit.
@@ -70,7 +74,7 @@ After this, circuit generation is complete, and setup can continue the same as a
 
 ### Utility Script
 
-A utility script has been provided in the `zkp/circuits/scripts` folder, which can be launched with the following command:
+A utility script has been provided in the `zkp/circuits/scripts` folder of the zeto-qurrency repository, which can be launched from its `zkp/circuits` folder with the following command:
 
 ```console
 $ npm run qurrency-keygen

@@ -17,15 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { poseidon4 } = require("poseidon-lite");
+const { poseidon4 } = require("circomlibjs").poseidonBls12381;
 
 describe("PoseidonEx circuit tests", () => {
   let circuit;
   before(async function () {
     this.timeout(60000);
-    circuit = await wasm_tester(
-      join(__dirname, "../circuits/poseidon-ex.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../circuits/poseidon-ex.circom"), { prime: "bls12381" });
   });
 
   it("should generate the states matching JS lib", async () => {

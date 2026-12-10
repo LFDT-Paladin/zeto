@@ -5,18 +5,23 @@ import (
 	"fmt"
 	"math/big"
 
+	"github.com/LFDT-Paladin/go-circom-prover/pkg/prover"
+	"github.com/consensys/gnark-crypto/ecc/bls12-381/fp"
 	"github.com/hyperledger-firefly/signer/pkg/abi"
-	"github.com/iden3/go-rapidsnark/types"
 )
 
+// EncodedProof is a proof in the layout of the Proof struct of the Zeto
+// contracts, which is the encoding of the EIP-2537 precompiles: every
+// coordinate of a point is a base field element that takes two 32-byte words,
+// the most significant first. pA and pC are (x, y), pB is (x.c0, x.c1, y.c0, y.c1).
 type EncodedProof struct {
-	PA [2]string    `json:"pA"`
-	PB [2][2]string `json:"pB"`
-	PC [2]string    `json:"pC"`
+	PA [4]string `json:"pA"`
+	PB [8]string `json:"pB"`
+	PC [4]string `json:"pC"`
 }
 
 // EncodeProofToBytes encodes the ZKProof to bytes for contract interaction
-func EncodeToBytes_Anon(proof *types.ProofData) ([]byte, error) {
+func EncodeToBytes_Anon(proof *prover.Proof) ([]byte, error) {
 	proofStruct, err := convertProof(proof)
 	if err != nil {
 		return nil, err
@@ -39,7 +44,7 @@ func EncodeToBytes_Anon(proof *types.ProofData) ([]byte, error) {
 	return proofBytes, nil
 }
 
-func EncodeToBytes_Nullifier(root *big.Int, proof *types.ProofData) ([]byte, error) {
+func EncodeToBytes_Nullifier(root *big.Int, proof *prover.Proof) ([]byte, error) {
 	proofStruct, err := convertProof(proof)
 	if err != nil {
 		return nil, err
@@ -65,246 +70,55 @@ func EncodeToBytes_Nullifier(root *big.Int, proof *types.ProofData) ([]byte, err
 	return proofBytes, nil
 }
 
-func EncodeToBytes_Enc(encryptionNonce *big.Int, ecdhPublicKey [2]*big.Int, encryptedValues []*big.Int, proof *types.ProofData) ([]byte, error) {
-	proofStruct, err := convertProof(proof)
-	if err != nil {
-		return nil, err
-	}
-	jsonObj := map[string]interface{}{
-		"encryptionNonce": "0x" + encryptionNonce.Text(16),
-		"ecdhPublicKey":   [2]string{"0x" + ecdhPublicKey[0].Text(16), "0x" + ecdhPublicKey[1].Text(16)},
-		"encryptedValues": func() []string {
-			values := make([]string, len(encryptedValues))
-			for i, v := range encryptedValues {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"proof": proofStruct,
-	}
-	proofJSONBytes, _ := json.Marshal(jsonObj)
-
-	// Create ABI types for each parameter using shared functions
-	encryptionNonceType := createUint256Type("encryptionNonce")
-	ecdhPublicKeyType := createUint256Array2Type("ecdhPublicKey")
-	encryptedValuesType := createUint256ArrayType("encryptedValues")
-	proofType := createProofType()
-
-	// Pack the data using ABI encoding (matching TypeScript parameter order)
-	arguments := abi.ParameterArray{
-		encryptionNonceType,
-		ecdhPublicKeyType,
-		encryptedValuesType,
-		proofType,
-	}
-
-	proofBytes, err := arguments.EncodeABIDataJSON(proofJSONBytes)
-	if err != nil {
-		return nil, err
-	}
-
-	return proofBytes, nil
-}
-
-func EncodeToBytes_EncNullifier(root, encryptionNonce *big.Int, ecdhPublicKey [2]*big.Int, encryptedValues []*big.Int, proof *types.ProofData) ([]byte, error) {
-	proofStruct, err := convertProof(proof)
-	if err != nil {
-		return nil, err
-	}
-	jsonObj := map[string]interface{}{
-		"root":            "0x" + root.Text(16),
-		"encryptionNonce": "0x" + encryptionNonce.Text(16),
-		"ecdhPublicKey":   [2]string{"0x" + ecdhPublicKey[0].Text(16), "0x" + ecdhPublicKey[1].Text(16)},
-		"encryptedValues": func() []string {
-			values := make([]string, len(encryptedValues))
-			for i, v := range encryptedValues {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"proof": proofStruct,
-	}
-	proofJSONBytes, _ := json.Marshal(jsonObj)
-
-	// Create ABI types for each parameter using shared functions
-	rootType := createUint256Type("root")
-	encryptionNonceType := createUint256Type("encryptionNonce")
-	ecdhPublicKeyType := createUint256Array2Type("ecdhPublicKey")
-	encryptedValuesType := createUint256ArrayType("encryptedValues")
-	proofType := createProofType()
-
-	// Pack the data using ABI encoding (matching TypeScript parameter order)
-	arguments := abi.ParameterArray{
-		rootType,
-		encryptionNonceType,
-		ecdhPublicKeyType,
-		encryptedValuesType,
-		proofType,
-	}
-
-	proofBytes, err := arguments.EncodeABIDataJSON(proofJSONBytes)
-	if err != nil {
-		return nil, err
-	}
-
-	return proofBytes, nil
-}
-
-func EncodeToBytes_EncNullifierNonRepudiation(root, encryptionNonce *big.Int, ecdhPublicKey [2]*big.Int, encryptedValuesForReceiver, encryptedValuesForAuthority []*big.Int, proof *types.ProofData) ([]byte, error) {
-	proofStruct, err := convertProof(proof)
-	if err != nil {
-		return nil, err
-	}
-	jsonObj := map[string]interface{}{
-		"root":            "0x" + root.Text(16),
-		"encryptionNonce": "0x" + encryptionNonce.Text(16),
-		"ecdhPublicKey":   [2]string{"0x" + ecdhPublicKey[0].Text(16), "0x" + ecdhPublicKey[1].Text(16)},
-		"encryptedValuesForReceiver": func() []string {
-			values := make([]string, len(encryptedValuesForReceiver))
-			for i, v := range encryptedValuesForReceiver {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"encryptedValuesForAuthority": func() []string {
-			values := make([]string, len(encryptedValuesForAuthority))
-			for i, v := range encryptedValuesForAuthority {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"proof": proofStruct,
-	}
-	proofJSONBytes, _ := json.Marshal(jsonObj)
-
-	// Create ABI types for each parameter using shared functions
-	rootType := createUint256Type("root")
-	encryptionNonceType := createUint256Type("encryptionNonce")
-	ecdhPublicKeyType := createUint256Array2Type("ecdhPublicKey")
-	encryptedValuesForReceiverType := createUint256ArrayType("encryptedValuesForReceiver")
-	encryptedValuesForAuthorityType := createUint256ArrayType("encryptedValuesForAuthority")
-	proofType := createProofType()
-
-	// Pack the data using ABI encoding (matching TypeScript parameter order)
-	arguments := abi.ParameterArray{
-		rootType,
-		encryptionNonceType,
-		ecdhPublicKeyType,
-		encryptedValuesForReceiverType,
-		encryptedValuesForAuthorityType,
-		proofType,
-	}
-
-	proofBytes, err := arguments.EncodeABIDataJSON(proofJSONBytes)
-	if err != nil {
-		return nil, err
-	}
-
-	return proofBytes, nil
-}
-
-func EncodeToBytes_Qurrency(root *big.Int, encryptionNonce *big.Int, encryptedValues []*big.Int, encapsulatedSharedSecret [25]*big.Int, proof *types.ProofData) ([]byte, error) {
-	proofStruct, err := convertProof(proof)
-	if err != nil {
-		return nil, err
-	}
-	jsonObj := map[string]interface{}{
-		"root":            "0x" + root.Text(16),
-		"encryptionNonce": "0x" + encryptionNonce.Text(16),
-		"encryptedValues": func() []string {
-			values := make([]string, len(encryptedValues))
-			for i, v := range encryptedValues {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"encapsulatedSharedSecret": func() []string {
-			values := make([]string, len(encapsulatedSharedSecret))
-			for i, v := range encapsulatedSharedSecret {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"proof": proofStruct,
-	}
-	proofJSONBytes, _ := json.Marshal(jsonObj)
-
-	// Create ABI types for each parameter using shared functions
-	rootType := createUint256Type("root")
-	encryptionNonceType := createUint256Type("encryptionNonce")
-	encryptedValuesType := createUint256ArrayType("encryptedValues")
-	encapsulatedSharedSecretType := createUint256Array25Type("encapsulatedSharedSecret")
-	proofType := createProofType()
-
-	// Pack the data using ABI encoding (matching TypeScript parameter order)
-	arguments := abi.ParameterArray{
-		rootType,
-		encryptionNonceType,
-		encryptedValuesType,
-		encapsulatedSharedSecretType,
-		proofType,
-	}
-
-	proofBytes, err := arguments.EncodeABIDataJSON(proofJSONBytes)
-	if err != nil {
-		return nil, err
-	}
-
-	return proofBytes, nil
-}
-
-func convertProof(proof *types.ProofData) (*EncodedProof, error) {
+func convertProof(proof *prover.Proof) (*EncodedProof, error) {
 	if proof == nil {
 		return nil, fmt.Errorf("proof cannot be nil")
 	}
 
-	// Convert A (pA) from []string to [2]*big.Int
-	pA := make([]*big.Int, 2)
-	for i := range 2 {
-		val := proof.A[i]
-		pA[i], _ = new(big.Int).SetString(val, 10)
+	// the proof has the points in projective coordinates, with z = 1:
+	// A and C are [x, y, 1], B is [[x.c0, x.c1], [y.c0, y.c1], [1, 0]]
+	coordinates := []string{
+		proof.A[0], proof.A[1],
+		proof.B[0][0], proof.B[0][1], proof.B[1][0], proof.B[1][1],
+		proof.C[0], proof.C[1],
 	}
-
-	// Convert B (pB) from [][]string to [2][2]*big.Int
-	pB := make([][]*big.Int, 2)
-	for i := range 2 {
-		pB[i] = make([]*big.Int, 2)
-		for j := range 2 {
-			val := proof.B[i][j]
-			pB[i][j], _ = new(big.Int).SetString(val, 10)
+	words := make([]string, 0, 2*len(coordinates))
+	for _, coordinate := range coordinates {
+		high, low, err := fieldElementWords(coordinate)
+		if err != nil {
+			return nil, err
 		}
+		words = append(words, high, low)
 	}
 
-	// Convert C (pC) from []string to [2]*big.Int
-	pC := make([]*big.Int, 2)
-	for i := range 2 {
-		val := proof.C[i]
-		pC[i], _ = new(big.Int).SetString(val, 10)
-	}
-
-	// Create the proof struct for ABI encoding (matching TypeScript encodeProof output)
-	proofStruct := EncodedProof{
-		PA: [2]string{"0x" + pA[0].Text(16), "0x" + pA[1].Text(16)},
-		PB: [2][2]string{
-			// note that the order of the elements in the pB array is reversed in the contract
-			{"0x" + pB[0][1].Text(16), "0x" + pB[0][0].Text(16)},
-			{"0x" + pB[1][1].Text(16), "0x" + pB[1][0].Text(16)},
-		},
-		PC: [2]string{"0x" + pC[0].Text(16), "0x" + pC[1].Text(16)},
-	}
-
+	proofStruct := EncodedProof{}
+	copy(proofStruct.PA[:], words[:4])
+	copy(proofStruct.PB[:], words[4:12])
+	copy(proofStruct.PC[:], words[12:])
 	return &proofStruct, nil
 }
 
-// createProofType creates the common proof ABI type used across all encoding methods
+var twoPow256 = new(big.Int).Lsh(big.NewInt(1), 256)
+
+// fieldElementWords splits a base field element, given as a decimal string,
+// into the two 32-byte words of its 64-byte big-endian encoding.
+func fieldElementWords(value string) (high, low string, err error) {
+	v, ok := new(big.Int).SetString(value, 10)
+	if !ok || v.Sign() < 0 || v.Cmp(fp.Modulus()) >= 0 {
+		return "", "", fmt.Errorf("invalid coordinate in the proof: %q", value)
+	}
+	h, l := new(big.Int).DivMod(v, twoPow256, new(big.Int))
+	return "0x" + h.Text(16), "0x" + l.Text(16), nil
+}
+
 func createProofType() *abi.Parameter {
 	t := &abi.Parameter{
 		Type: "tuple",
 		Name: "proof",
 		Components: abi.ParameterArray{
-			{Name: "pA", Type: "uint256[2]"},
-			{Name: "pB", Type: "uint256[2][2]"},
-			{Name: "pC", Type: "uint256[2]"},
+			{Name: "pA", Type: "uint256[4]"},
+			{Name: "pB", Type: "uint256[8]"},
+			{Name: "pC", Type: "uint256[4]"},
 		},
 	}
 	return t
@@ -314,33 +128,6 @@ func createProofType() *abi.Parameter {
 func createUint256Type(name string) *abi.Parameter {
 	t := &abi.Parameter{
 		Type: "uint256",
-		Name: name,
-	}
-	return t
-}
-
-// createUint256ArrayType creates the common uint256[] ABI type
-func createUint256ArrayType(name string) *abi.Parameter {
-	t := &abi.Parameter{
-		Type: "uint256[]",
-		Name: name,
-	}
-	return t
-}
-
-// createUint256Array2Type creates the common uint256[2] ABI type
-func createUint256Array2Type(name string) *abi.Parameter {
-	t := &abi.Parameter{
-		Type: "uint256[2]",
-		Name: name,
-	}
-	return t
-}
-
-// createUint256Array25Type creates the common uint256[25] ABI type
-func createUint256Array25Type(name string) *abi.Parameter {
-	t := &abi.Parameter{
-		Type: "uint256[25]",
 		Name: name,
 	}
 	return t

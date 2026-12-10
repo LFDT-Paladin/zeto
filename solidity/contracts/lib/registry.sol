@@ -17,15 +17,16 @@ pragma solidity ^0.8.27;
 
 import {Ownable2StepUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol";
 import {SmtLib} from "@iden3/contracts/contracts/lib/SmtLib.sol";
-import {PoseidonHasher} from "@iden3/contracts/contracts/lib/hash/PoseidonHasher.sol";
-import {PoseidonUnit2L, PoseidonUnit3L} from "@iden3/contracts/contracts/lib/Poseidon.sol";
+import {PoseidonBLS12381Hasher as PoseidonHasher} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381Hasher.sol";
+import {PoseidonBLS12381T3 as PoseidonT3} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T3.sol";
+import {PoseidonBLS12381T4 as PoseidonT4} from "@iden3/contracts/contracts/lib/hash/PoseidonBLS12381T4.sol";
 import {MAX_SMT_DEPTH} from "./interfaces/IZeto.sol";
 import {IZetoKyc} from "./interfaces/IZetoKyc.sol";
 
 /// @title A sample on-chain implementation of a KYC registry
 /// @author Kaleido, Inc.
 /// @dev The registry uses a Sparse Merkle Tree to store the
-///   Zeto accounts (Babyjubjub keys), so that transaction
+///   Zeto accounts (Jubjub keys), so that transaction
 ///   submitters can generate proofs of membership for the
 ///   accounts in a privacy-preserving manner.
 ///
@@ -61,7 +62,7 @@ abstract contract Registry is Ownable2StepUpgradeable, IZetoKyc {
 
     /**
      * @dev Register a new Zeto account.
-     * @param publicKey The public Babyjubjub key to register.
+     * @param publicKey The public Jubjub key to register.
      * @param data Opaque off-chain correlation data appended to the
      *             {IdentityRegistered} event.
      *
@@ -76,7 +77,7 @@ abstract contract Registry is Ownable2StepUpgradeable, IZetoKyc {
 
     /**
      * @dev Returns whether the given public key is registered.
-     * @param publicKey The Babyjubjub public key to check.
+     * @param publicKey The Jubjub public key to check.
      */
     function isRegistered(
         uint256[2] calldata publicKey
@@ -114,15 +115,15 @@ abstract contract Registry is Ownable2StepUpgradeable, IZetoKyc {
     function _getIdentitiesLeafNodeHash(
         uint256[2] calldata publicKey
     ) internal pure returns (uint256) {
-        return PoseidonUnit2L.poseidon(publicKey);
+        return PoseidonT3.poseidon(publicKey);
     }
 
     function _getIdentitiesLeafNodeKey(
         uint256[2] calldata publicKey
     ) internal pure returns (uint256) {
-        uint256 nodeHash = PoseidonUnit2L.poseidon(publicKey);
+        uint256 nodeHash = PoseidonT3.poseidon(publicKey);
         uint256[3] memory params = [nodeHash, nodeHash, uint256(1)];
-        return PoseidonUnit3L.poseidon(params);
+        return PoseidonT4.poseidon(params);
     }
 }
 
