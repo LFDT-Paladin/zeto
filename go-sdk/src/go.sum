@@ -1,3 +1,5 @@
+github.com/LFDT-Paladin/go-circom-prover v0.0.0-20261210154416-9a189f4d6e0f h1:zT/KKpBnV6mMZWsCjP/p596HJQnmPyxeO4gfVvs5C5Y=
+github.com/LFDT-Paladin/go-circom-prover v0.0.0-20261210154416-9a189f4d6e0f/go.mod h1:gGhfwNHQW0fj9/WIEYtXfRdYxE7/7r3fi1sp3Mgy8wA=
 github.com/LFDT-Paladin/smt v0.2.1-0.20261210023257-b7fc626b4c35 h1:V8Pj0HtcauKuaG8aHYU/B1rtSyAzf+G1+M6x2Kg8G+8=
 github.com/LFDT-Paladin/smt v0.2.1-0.20261210023257-b7fc626b4c35/go.mod h1:3/xx2jewpE0mFThCBxwkd8OPD7ZE6gZehS7A/UGIjnU=
 github.com/aidarkhanov/nanoid v1.0.8 h1:yxyJkgsEDFXP7+97vc6JevMcjyb03Zw+/9fqhlVXBXA=

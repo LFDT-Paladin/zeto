@@ -12,6 +12,7 @@ require (
 )
 
 require (
+	github.com/LFDT-Paladin/go-circom-prover v0.0.0-20261210154416-9a189f4d6e0f // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/ProjectZKM/Ziren/crates/go-runtime/zkvm_runtime v0.0.0-20260127004537-287a9d08ff86 // indirect
 	github.com/aidarkhanov/nanoid v1.0.8 // indirect

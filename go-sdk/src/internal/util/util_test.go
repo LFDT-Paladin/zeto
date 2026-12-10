@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/LFDT-Paladin/zeto/go-sdk/internal/prover"
+	"github.com/LFDT-Paladin/go-circom-prover/pkg/prover"
 	"github.com/stretchr/testify/assert"
 )
 

@@ -25,7 +25,7 @@ The same primitives are implemented four times and held to the same test vectors
 
 - circuits: Poseidon, Jubjub and the sparse Merkle tree verifier in the `kaleido-io/circomlib` fork (`poseidon_bls12381.circom`, `jubjub.circom`, `smt/smtverifiergeneric.circom`)
 - JavaScript: Poseidon and Jubjub in the `kaleido-io/circomlibjs` fork (`poseidonBls12381`, `jubjub`); the sparse Merkle tree in the `kaleido-io/js-merkletree` fork, which takes the hash function as a parameter and is given that Poseidon by `zeto-js`; key handling in `zkp/js/lib/keys.js`
-- Go: Poseidon in the `LFDT-Paladin/smt` module (`pkg/crypto/bls12381`), which `go-sdk/src/pkg/crypto` wraps; keys in `go-sdk/src/pkg/crypto`; the prover in `go-sdk/src/pkg/prover`
+- Go: Poseidon in the `LFDT-Paladin/smt` module (`pkg/crypto/bls12381`), which `go-sdk/src/pkg/crypto` wraps; keys in `go-sdk/src/pkg/crypto`; the prover in the `LFDT-Paladin/go-circom-prover` module, which `go-sdk/src/pkg/prover` wraps
 - Solidity: Poseidon in the `kaleido-io/contracts` fork of `@iden3/contracts` (`contracts/lib/hash/PoseidonBLS12381*.sol`); the verifiers in `solidity/contracts/verifiers`
 
 The Poseidon constants are generated with the Grain LFSR procedure of the Poseidon paper, and reproduce the paper's reference test vector. The generator is in the `kaleido-io/circomlib` fork (`scripts/poseidon_bls12381`), whose tests check both; each of the other implementations keeps a copy of the same constants.
@@ -66,7 +66,7 @@ Groth16 needs a trusted setup, which starts from a powers-of-tau file. There is 
 ## Proving
 
 - In JavaScript, snarkjs proves BLS12-381 circuits as it does BN254 ones.
-- In Go, `go-sdk/src/pkg/prover` reads snarkjs proving keys and witnesses and produces proofs in the snarkjs format, using gnark-crypto. It replaces go-rapidsnark, which supports BN254 only. Witnesses are still calculated with the circuit's WASM.
+- In Go, the `LFDT-Paladin/go-circom-prover` module, wrapped by `go-sdk/src/pkg/prover`, reads snarkjs proving keys and witnesses and produces proofs in the snarkjs format, using gnark-crypto. It replaces go-rapidsnark, which supports BN254 only. Witnesses are still calculated with the circuit's WASM.
 
 The size of the circuits, in R1CS constraints, and the powers-of-tau size each needs:
 

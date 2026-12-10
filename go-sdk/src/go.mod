@@ -3,6 +3,7 @@ module github.com/LFDT-Paladin/zeto/go-sdk
 go 1.26.8
 
 require (
+	github.com/LFDT-Paladin/go-circom-prover v0.0.0-20261210154416-9a189f4d6e0f
 	github.com/LFDT-Paladin/smt v0.2.1-0.20261210023257-b7fc626b4c35
 	github.com/consensys/gnark-crypto v0.22.0
 	github.com/stretchr/testify v1.12.1

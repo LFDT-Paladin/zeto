@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/LFDT-Paladin/zeto/go-sdk/internal/prover"
+	"github.com/LFDT-Paladin/go-circom-prover/pkg/prover"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fp"
 	"github.com/hyperledger-firefly/signer/pkg/abi"
 )

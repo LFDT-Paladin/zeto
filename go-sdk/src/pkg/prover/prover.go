@@ -16,11 +16,12 @@
 
 // Package prover generates Groth16 proofs for the Zeto circuits, from the
 // proving keys (.zkey) that snarkjs generates and the witnesses (.wtns) that
-// circom witness calculators generate.
+// circom witness calculators generate. The prover is the go-circom-prover
+// module: this package gives it under the import path of the SDK.
 package prover
 
 import (
-	"github.com/LFDT-Paladin/zeto/go-sdk/internal/prover"
+	"github.com/LFDT-Paladin/go-circom-prover/pkg/prover"
 )
 
 // ProvingKey is the proving key of a circuit. Parse it once, then call its
