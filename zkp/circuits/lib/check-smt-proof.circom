@@ -17,7 +17,7 @@ pragma circom 2.2.2;
 
 include "../node_modules/circomlib/circuits/smt/smtkeybits_bls12381.circom";
 include "../node_modules/circomlib/circuits/smt/smtverifiergeneric.circom";
-include "./primitives/smthash_poseidon.circom";
+include "../node_modules/circomlib/circuits/smt/smthash_poseidon_bls12381.circom";
 
 // CheckSMTProof is a general purpose circuit that checks the membership
 // inclusion proof of a set of hashes in a Sparse Merkle Tree

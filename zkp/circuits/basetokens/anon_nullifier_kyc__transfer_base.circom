@@ -22,7 +22,7 @@ include "../lib/check-nullifiers.circom";
 include "../lib/check-smt-proof.circom";
 include "../lib/kyc.circom";
 include "../node_modules/circomlib/circuits/jubjub.circom";
-include "../lib/primitives/poseidon.circom";
+include "../node_modules/circomlib/circuits/poseidon_bls12381.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 // Unlocked transfer for the KYC nullifier-based token. Historically this

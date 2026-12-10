@@ -15,7 +15,7 @@
 // limitations under the License.
 pragma circom 2.2.2;
 
-include "./primitives/poseidon.circom";
+include "../node_modules/circomlib/circuits/poseidon_bls12381.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 // CheckHashesForTokenIdAndUri is a circuit that checks the integrity of transactions of Non-Fungible Tokens (NFTs)
