@@ -17,7 +17,7 @@ pragma circom 2.2.2;
 
 include "./check-positive.circom";
 include "./check-hashes.circom";
-include "./primitives/jubjub.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 // CheckInputsOutputsValue is a circuit that checks the sum of the input values

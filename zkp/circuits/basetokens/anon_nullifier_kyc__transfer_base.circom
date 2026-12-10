@@ -21,7 +21,7 @@ include "../lib/check-sum.circom";
 include "../lib/check-nullifiers.circom";
 include "../lib/check-smt-proof.circom";
 include "../lib/kyc.circom";
-include "../lib/primitives/jubjub.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 include "../lib/primitives/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 

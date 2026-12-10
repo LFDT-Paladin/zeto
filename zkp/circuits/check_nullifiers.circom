@@ -17,7 +17,7 @@ pragma circom 2.2.2;
 
 include "./lib/check-hashes.circom";
 include "./lib/check-nullifiers.circom";
-include "./lib/primitives/jubjub.circom";
+include "./node_modules/circomlib/circuits/jubjub.circom";
 
 //
 // Verifies that the nullifiers are correctly bound to the input commitments

@@ -25,7 +25,7 @@ The following circuits are included:
 
 ## Install Dependencies
 
-The circuits make use of the `circomlib` library, which must be installed with:
+The circuits make use of the `circomlib` library. It is taken from the `bls12-381` branch of the [kaleido-io/circomlib](https://github.com/kaleido-io/circomlib/tree/bls12-381) fork, which adds the Jubjub curve templates (`JubjubPbk`) and a sparse Merkle tree verifier that is not tied to the BN254 scalar field (`SMTVerifierGeneric`). Install it with:
 
 ```console
 npm i

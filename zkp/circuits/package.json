@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@noble/hashes": "^1.8.0",
-    "circomlib": "^2.0.5"
+    "circomlib": "github:kaleido-io/circomlib#bls12-381"
   },
   "scripts": {
     "gen": "node scripts/gen.js",

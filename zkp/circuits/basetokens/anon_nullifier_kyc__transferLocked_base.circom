@@ -19,7 +19,7 @@ include "../lib/check-positive.circom";
 include "../lib/check-hashes.circom";
 include "../lib/check-sum.circom";
 include "../lib/kyc.circom";
-include "../lib/primitives/jubjub.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
 // transferLocked for the KYC nullifier-based token.

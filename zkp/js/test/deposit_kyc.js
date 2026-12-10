@@ -203,7 +203,7 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckPositive_\d+ line: 36/); // positive range check failed
+    expect(error).to.match(/Error in template CheckPositive_\d+ line: 35/); // positive range check failed
   });
 
   it("should fail to generate a witness because of using the inverse of a negative value in output commitments", async () => {
@@ -249,7 +249,7 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckPositive_\d+ line: 36/); // positive range check failed
+    expect(error).to.match(/Error in template CheckPositive_\d+ line: 35/); // positive range check failed
   });
 
   it("should fail to generate a witness because a larger than MAX_VALUE is used in output", async () => {
@@ -289,6 +289,6 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckPositive_\d+ line: 36/); // positive range check failed
+    expect(error).to.match(/Error in template CheckPositive_\d+ line: 35/); // positive range check failed
   });
 });

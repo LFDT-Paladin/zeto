@@ -5,9 +5,6 @@
   "license": "Apache-2.0",
   "main": "index.js",
   "scripts": {
-    "prettier": "npx prettier integration-test lib test --check",
-    "prettier:fix": "npm run prettier -- --write",
-    "pretest": "npm run prettier:fix",
     "test": "mocha --exit test/*.js test/lib/*.js",
     "test:e2e": "mocha --exit integration-test/*.js"
   },
@@ -15,11 +12,11 @@
     "ethers": "^6.13.2"
   },
   "devDependencies": {
+    "@noble/hashes": "^1.8.2",
     "chai": "^4.4.1",
     "circom_tester": "^0.0.20",
     "mlkem": "^2.3.1",
     "mocha": "^10.2.0",
-    "prettier": "^3.3.3",
     "snarkjs": "0.7.5",
     "typescript": "^5.8.3"
   }

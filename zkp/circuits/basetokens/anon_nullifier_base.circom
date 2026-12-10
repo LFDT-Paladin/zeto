@@ -20,7 +20,7 @@ include "../lib/check-hashes.circom";
 include "../lib/check-sum.circom";
 include "../lib/check-nullifiers.circom";
 include "../lib/check-smt-proof.circom";
-include "../lib/primitives/jubjub.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 
 // This version of the circuit performs the following operations:
 // - derive the sender's public key from the sender's private key

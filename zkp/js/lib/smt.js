@@ -15,7 +15,7 @@
 // limitations under the License.
 
 // A sparse Merkle tree with the structure used by the circuits
-// (zkp/circuits/lib/primitives/smtverifier.circom) and by the SmtLib contract:
+// (SMTVerifierGeneric of circomlib, with zkp/circuits/lib/primitives/smthash_poseidon.circom) and by the SmtLib contract:
 //   leaf   = Poseidon(key, value, 1)
 //   middle = Poseidon(left, right)
 //   empty  = 0

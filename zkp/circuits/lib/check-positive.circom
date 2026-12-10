@@ -17,8 +17,7 @@ pragma circom 2.2.2;
 
 include "./primitives/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
-include "./primitives/jubjub.circom";
-include "./primitives/smtverifier.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 
 // CheckPositive is a circuit that checks the integrity of transactions of Fungible Tokens
 //   - check that all output values are positive numbers, within the range of [0, 2^100)

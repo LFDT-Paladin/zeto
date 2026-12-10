@@ -16,7 +16,7 @@
 pragma circom 2.2.2;
 
 include "../node_modules/circomlib/circuits/bitify.circom";
-include "./primitives/jubjub.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 
 template PublicKeyFromSeed() {
     // Derives a key pair from a 256-bit seed. The private key is the number

@@ -23,7 +23,7 @@ Earlier releases used the BN254 (alt_bn128) pairing curve. BN254 offers roughly 
 
 The same primitives are implemented four times and held to the same test vectors (`zkp/js/test/data/primitives.json`):
 
-- circuits: `zkp/circuits/lib/primitives`
+- circuits: Poseidon in `zkp/circuits/lib/primitives`; Jubjub and the sparse Merkle tree verifier in the `kaleido-io/circomlib` fork (`jubjub.circom`, `smt/smtverifiergeneric.circom`)
 - JavaScript: `zkp/js/lib` (`poseidon.js`, `jubjub.js`, `keys.js`, `smt.js`)
 - Go: `go-sdk/src/pkg/crypto` and `go-sdk/src/pkg/prover`
 - Solidity: `solidity/contracts/lib/hash` and `solidity/contracts/verifiers`
@@ -95,5 +95,6 @@ Poseidon over a 255-bit field is more expensive in the EVM than over the 254-bit
 
 ## Known limitations
 
+- The circuits take `circomlib` from the `bls12-381` branch of the `kaleido-io/circomlib` fork, for the Jubjub templates and a sparse Merkle tree verifier that works over the 255-bit field. The branch is not pinned to a commit, so a change to it changes the circuits.
 - `Zeto_AnonNullifierQurrency` exceeds the 24,576-byte contract size limit of EIP-170, as it did before, and can only be deployed on chains that lift the limit.
 - The proving keys and verifiers in the repository come from the insecure test setup described above.

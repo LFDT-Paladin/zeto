@@ -410,7 +410,7 @@ describe("main circuit tests for Zeto fungible tokens with anonymity, KYC, using
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckSMTProof_\d+ line: 38/);
+    expect(error).to.match(/Error in template CheckSMTProof_\d+ line: 40/);
   });
 });
 

@@ -17,8 +17,7 @@ pragma circom 2.2.2;
 
 include "./primitives/poseidon.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
-include "./primitives/jubjub.circom";
-include "./primitives/smtverifier.circom";
+include "../node_modules/circomlib/circuits/jubjub.circom";
 
 // CheckNullifiersForTokenIdAndUri is a circuit that checks the integrity of transactions of Non-Fungible Tokens
 //   - check that the nullifiers are correctly computed from the token ids, uris and salts
