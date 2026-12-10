@@ -17,7 +17,7 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { poseidon4 } = require("../../lib/poseidon.js");
+const { poseidon4 } = require("circomlibjs").poseidonBls12381;
 
 describe("PoseidonEx circuit tests", () => {
   let circuit;

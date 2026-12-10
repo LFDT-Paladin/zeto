@@ -18,7 +18,7 @@
 // scalar field of BLS12-381.
 
 const { randomBytes } = require("crypto");
-const jubjub = require("./jubjub");
+const { jubjub } = require("circomlibjs");
 
 // A random private key: 32 random bytes. It is not used directly as the
 // scalar: see formatPrivKey().

@@ -51,7 +51,6 @@ const json = JSON.stringify(
   null,
   1,
 );
-write(path.join(root, "zkp/js/lib/poseidon_constants.json"), json);
 write(
   path.join(root, "go-sdk/src/internal/crypto/poseidon_constants.json"),
   json,
@@ -218,8 +217,10 @@ function optimizedPermutation(t, roundsP, C, M, inputs) {
   return state[0];
 }
 
-// the plain permutation, with the constants written above
-const { poseidon } = require("../../../js/lib/poseidon");
+// the plain permutation of the JS library (circomlibjs, kaleido-io fork), which
+// has its own copy of the constants: a difference from those written above
+// shows as a mismatch below
+const { poseidon } = require("../../../js").Poseidon;
 
 const hex = (v) => "0x" + v.toString(16).padStart(64, "0");
 

@@ -9,6 +9,7 @@
     "test:e2e": "mocha --exit integration-test/*.js"
   },
   "dependencies": {
+    "circomlibjs": "github:kaleido-io/circomlibjs#bls12-381",
     "ethers": "^6.13.2"
   },
   "devDependencies": {

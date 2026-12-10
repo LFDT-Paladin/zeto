@@ -16,8 +16,13 @@
 
 const path = require("path");
 const { readFileSync } = require("fs");
-const Poseidon = require("./lib/poseidon.js");
-const jubjub = require("./lib/jubjub.js");
+// Poseidon, Jubjub and the sparse Merkle tree over the BLS12-381 scalar field
+// come from the kaleido-io fork of circomlibjs
+const {
+  poseidonBls12381: Poseidon,
+  jubjub,
+  smtBls12381,
+} = require("circomlibjs");
 const {
   genPrivKey,
   genPubKey,
@@ -32,7 +37,7 @@ const {
   Hash,
   ZERO_HASH,
   str2Bytes,
-} = require("./lib/smt.js");
+} = smtBls12381;
 const {
   newSalt,
   newEncryptionNonce,

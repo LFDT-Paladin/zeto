@@ -15,8 +15,8 @@
 // limitations under the License.
 
 const { expect } = require("chai");
-const { poseidon } = require("../../lib/poseidon.js");
-const jubjub = require("../../lib/jubjub.js");
+const { poseidonBls12381, jubjub } = require("circomlibjs");
+const { poseidon } = poseidonBls12381;
 const vectors = require("../data/primitives.json");
 
 // The vectors are shared with the Solidity and Go implementations, so that

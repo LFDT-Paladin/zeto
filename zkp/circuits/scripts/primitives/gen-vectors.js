@@ -8,8 +8,9 @@
 const fs = require('fs');
 const path = require('path');
 const { createHash } = require('crypto');
-const { poseidon, R } = require('../../../js/lib/poseidon');
-const { publicKey, ORDER } = require('../../../js/lib/jubjub');
+const { Poseidon, jubjub } = require('../../../js');
+const { poseidon, R } = Poseidon;
+const { publicKey, ORDER } = jubjub;
 
 // deterministic pseudo-random field elements
 const element = (label) => BigInt('0x' + createHash('sha512').update(label).digest('hex')) % R;

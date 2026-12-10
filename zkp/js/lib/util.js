@@ -14,8 +14,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-const { poseidon4: poseidon, poseidon2, R } = require("./poseidon");
-const jubjub = require("./jubjub");
+const { poseidonBls12381, jubjub } = require("circomlibjs");
+const { poseidon4: poseidon, poseidon2, R } = poseidonBls12381;
 const { solidityPackedKeccak256 } = require("ethers");
 const { createHash, randomBytes } = require("crypto");
 
