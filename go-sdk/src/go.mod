@@ -30,7 +30,6 @@ require (
 )
 
 require (
-	github.com/cloudflare/circl v1.6.1
 	github.com/hyperledger-firefly/signer v1.2.1
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect

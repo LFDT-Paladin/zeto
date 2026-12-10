@@ -18,8 +18,8 @@ Earlier releases used the BN254 (alt_bn128) pairing curve. BN254 offers roughly 
 | Account keys            | Jubjub, the twisted Edwards curve defined over that field                                             |
 | Hash                    | Poseidon over that field: x^5 S-box, 8 full rounds, 56 partial rounds for up to 4 inputs and 57 for 5 |
 | Sparse Merkle tree      | The iden3 tree structure, with the Poseidon above as its hash                                         |
+| Post-quantum encryption | ML-KEM, in `Zeto_AnonNullifierQurrency` only, which is hosted in the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository |
 | On-chain proof verifier | Generated Solidity that calls the [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537) precompiles     |
-| Post-quantum encryption | ML-KEM, in `Zeto_AnonNullifierQurrency` only, unchanged by the choice of curve                        |
 
 The same primitives are implemented four times and held to the same test vectors (`zkp/js/test/data/primitives.json`):
 
@@ -61,7 +61,7 @@ A private key is a scalar below the order of the prime subgroup of Jubjub (a 252
 Groth16 needs a trusted setup, which starts from a powers-of-tau file. There is no public ceremony result for BLS12-381 in the snarkjs format.
 
 - **For testing**, `npm run gen` in `zkp/circuits` generates the files with `scripts/testptau`. The secrets behind them are derived from a public seed, so **anyone can forge proofs for keys built from these files**. The verifier contracts checked into this repository are built this way and must not be deployed for real use.
-- **For a deployment**, run a ceremony with snarkjs (`powersoftau new bls12381`, `contribute`, `beacon`, `prepare phase2`), then the per-circuit setup, and regenerate the verifier contracts from the resulting keys. The first phase is slow in snarkjs: preparing a 2^16 file took about 50 minutes on a laptop, and the largest circuits need 2^19 and 2^21.
+- **For a deployment**, run a ceremony with snarkjs (`powersoftau new bls12381`, `contribute`, `beacon`, `prepare phase2`), then the per-circuit setup, and regenerate the verifier contracts from the resulting keys. The first phase is slow in snarkjs: preparing a 2^16 file took about 50 minutes on a laptop, and the largest circuit needs 2^19 (2^21 for the Qurrency circuits in the zeto-qurrency repository).
 
 ## Proving
 
@@ -75,9 +75,10 @@ The size of the circuits, in R1CS constraints, and the powers-of-tau size each n
 | `anon`                             | 3,555                      | 2^12 | 10,651                       | 2^14 |
 | `anon_nullifier_transfer`          | 50,015                     | 2^16 | 242,951                      | 2^18 |
 | `anon_nullifier_kyc_transfer`      | 64,852                     | 2^16 | 297,364                      | 2^19 |
-| `anon_nullifier_qurrency_transfer` | 1,673,664                  | 2^21 | 1,872,856                    | 2^21 |
 | `nf_anon`                          | 2,630                      | 2^12 | -                            | -    |
 | `nf_anon_nullifier_transfer`       | 25,892                     | 2^15 | -                            | -    |
+
+The circuits of `Zeto_AnonNullifierQurrency`, in the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository, are much larger: `anon_nullifier_qurrency_transfer` has 1,673,664 constraints for 2 inputs and outputs and 1,872,856 for 10, and both need a 2^21 file.
 
 ## Gas
 
@@ -97,5 +98,5 @@ Poseidon over a 255-bit field is more expensive in the EVM than over the 254-bit
 
 - The circuits take `circomlib` from the `bls12-381` branch of the `kaleido-io/circomlib` fork, for the Jubjub templates and a sparse Merkle tree verifier that works over the 255-bit field. The branch is not pinned to a commit, so a change to it changes the circuits.
 - `zeto-js` takes `circomlibjs` from the `bls12-381` branch of the `kaleido-io/circomlibjs` fork in the same way, for the JavaScript counterparts of those primitives, and `@iden3/js-merkletree` from the `bls12-381` branch of the `kaleido-io/js-merkletree` fork for the sparse Merkle tree.
-- `Zeto_AnonNullifierQurrency` exceeds the 24,576-byte contract size limit of EIP-170, as it did before, and can only be deployed on chains that lift the limit.
+- `Zeto_AnonNullifierQurrency`, in the zeto-qurrency repository, exceeds the 24,576-byte contract size limit of EIP-170 and can only be deployed on chains that lift the limit.
 - The proving keys and verifiers in the repository come from the insecure test setup described above.

@@ -6,7 +6,6 @@ The following circuits are included:
 
 - `anon.circom`, `anon_batch.circom`: fungible tokens with anonymity, no encrypted secrets, no history masking
 - `anon_nullifier.circom`, `anon_nullifier_batch.circom`: fungible tokens with anonymity, no encrypted secrets, with history masking using nullifiers
-- `anon_nullifier_qurrency.circom`, `anon_nullifier_qurrency_batch.circom`: fungible tokens with anonymity, history masking using nullifiers, and post-quantum encryption using ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism) derived from the CRYSTALS-KYBER algorithm.
 - `check_hashes_value.circom`, `check_hashes_value_batch.circom`: used for verifying deposit calls in a fungible token implementation
 - `check_inputs_outputs_value.circom`, `check_inputs_outputs_value_batch.circom`: used for verifying withdraw calls in a fungible token implementation
 

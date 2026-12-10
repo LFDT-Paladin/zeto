@@ -46,16 +46,10 @@ class InMemoryDB extends smt.InMemoryDB {
 }
 const {
   newSalt,
-  newEncryptionNonce,
-  poseidonDecrypt,
   encodeProof,
   getProofHash,
   tokenUriHash,
   kycHash,
-  bitsToBytes,
-  bytesToBits,
-  publicKeyFromSeed,
-  recoverMlKemCiphertextBytes,
 } = require("./lib/util.js");
 
 function loadCircuit(type) {
@@ -90,14 +84,8 @@ module.exports = {
   ZERO_HASH,
   str2Bytes,
   newSalt,
-  newEncryptionNonce,
   tokenUriHash,
   kycHash,
-  poseidonDecrypt,
   encodeProof,
   getProofHash,
-  bitsToBytes,
-  bytesToBits,
-  publicKeyFromSeed,
-  recoverMlKemCiphertextBytes,
 };

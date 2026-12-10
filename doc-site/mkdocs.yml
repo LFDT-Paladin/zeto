@@ -105,7 +105,7 @@ nav:
       - Fungible:
           - Zeto_Anon: implementations/anon.md
           - Zeto_AnonNullifier: implementations/anon_nullifier.md
-          - Zeto_AnonNullifierQurrency: implementations/anon_nullifier_qurrency.md
+          - Zeto_AnonNullifierQurrency (separate repo): implementations/anon_nullifier_qurrency.md
           - Zeto_AnonNullifierKyc: implementations/anon_nullifier_kyc.md
       - Non-Fungible:
           - Zeto_NfAnon: implementations/nf_anon.md

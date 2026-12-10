@@ -9,10 +9,6 @@
       "ptau": "powersOfTau_bls12381_16",
       "batchPtau": "powersOfTau_bls12381_18"
     },
-    "anon_nullifier_qurrency_transfer": {
-      "ptau": "powersOfTau_bls12381_21",
-      "batchPtau": "powersOfTau_bls12381_21"
-    },
     "anon_nullifier_kyc_transfer": {
       "ptau": "powersOfTau_bls12381_16",
       "batchPtau": "powersOfTau_bls12381_19"

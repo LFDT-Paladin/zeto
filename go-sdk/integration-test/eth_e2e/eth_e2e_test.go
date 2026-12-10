@@ -103,8 +103,6 @@ func (s *EthE2ETestSuite) SetupSuite() {
 	switch s.zetoContractName {
 	case "Zeto_Anon":
 		artifactPath = filepath.Join("..", "..", "..", "solidity", "artifacts", "contracts", "zeto_anon.sol", "Zeto_Anon.json")
-	case "Zeto_AnonNullifierQurrency":
-		artifactPath = filepath.Join("..", "..", "..", "solidity", "artifacts", "contracts", "zeto_anon_nullifier_qurrency.sol", "Zeto_AnonNullifierQurrency.json")
 	case "Zeto_AnonNullifier":
 		artifactPath = filepath.Join("..", "..", "..", "solidity", "artifacts", "contracts", "zeto_anon_nullifier.sol", "Zeto_AnonNullifier.json")
 	default:

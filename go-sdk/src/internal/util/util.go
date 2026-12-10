@@ -70,56 +70,6 @@ func EncodeToBytes_Nullifier(root *big.Int, proof *prover.Proof) ([]byte, error)
 	return proofBytes, nil
 }
 
-func EncodeToBytes_Qurrency(root *big.Int, encryptionNonce *big.Int, encryptedValues []*big.Int, encapsulatedSharedSecret [25]*big.Int, proof *prover.Proof) ([]byte, error) {
-	proofStruct, err := convertProof(proof)
-	if err != nil {
-		return nil, err
-	}
-	jsonObj := map[string]interface{}{
-		"root":            "0x" + root.Text(16),
-		"encryptionNonce": "0x" + encryptionNonce.Text(16),
-		"encryptedValues": func() []string {
-			values := make([]string, len(encryptedValues))
-			for i, v := range encryptedValues {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"encapsulatedSharedSecret": func() []string {
-			values := make([]string, len(encapsulatedSharedSecret))
-			for i, v := range encapsulatedSharedSecret {
-				values[i] = "0x" + v.Text(16)
-			}
-			return values
-		}(),
-		"proof": proofStruct,
-	}
-	proofJSONBytes, _ := json.Marshal(jsonObj)
-
-	// Create ABI types for each parameter using shared functions
-	rootType := createUint256Type("root")
-	encryptionNonceType := createUint256Type("encryptionNonce")
-	encryptedValuesType := createUint256ArrayType("encryptedValues")
-	encapsulatedSharedSecretType := createUint256Array25Type("encapsulatedSharedSecret")
-	proofType := createProofType()
-
-	// Pack the data using ABI encoding (matching TypeScript parameter order)
-	arguments := abi.ParameterArray{
-		rootType,
-		encryptionNonceType,
-		encryptedValuesType,
-		encapsulatedSharedSecretType,
-		proofType,
-	}
-
-	proofBytes, err := arguments.EncodeABIDataJSON(proofJSONBytes)
-	if err != nil {
-		return nil, err
-	}
-
-	return proofBytes, nil
-}
-
 func convertProof(proof *prover.Proof) (*EncodedProof, error) {
 	if proof == nil {
 		return nil, fmt.Errorf("proof cannot be nil")
@@ -178,24 +128,6 @@ func createProofType() *abi.Parameter {
 func createUint256Type(name string) *abi.Parameter {
 	t := &abi.Parameter{
 		Type: "uint256",
-		Name: name,
-	}
-	return t
-}
-
-// createUint256ArrayType creates the common uint256[] ABI type
-func createUint256ArrayType(name string) *abi.Parameter {
-	t := &abi.Parameter{
-		Type: "uint256[]",
-		Name: name,
-	}
-	return t
-}
-
-// createUint256Array2Type creates the common uint256[2] ABI type
-func createUint256Array25Type(name string) *abi.Parameter {
-	t := &abi.Parameter{
-		Type: "uint256[25]",
 		Name: name,
 	}
 	return t

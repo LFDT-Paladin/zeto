@@ -113,6 +113,28 @@ func TestPublicKeyFromScalarRejectsKeysNotBelowTheOrder(t *testing.T) {
 	}
 }
 
+func TestPoseidonEx(t *testing.T) {
+	inputs := []*big.Int{big.NewInt(1234567890), big.NewInt(2345678901), big.NewInt(3456789012), big.NewInt(4567890123)}
+	result, err := PoseidonEx(inputs, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := []string{
+		"10812055353291230211678811600257631706159019345048753834695826208201816667277",
+		"9016266924520048005990397696738022603479061979331100578354247192944803383569",
+		"30556322157198085699120256634468901272911079455855203910930294958870449805830",
+		"29829789962860527464997988301891218807096624586116488056995448952817912855653",
+	}
+	if len(result) != len(expected) {
+		t.Fatalf("expected %d outputs, got %d", len(expected), len(result))
+	}
+	for i, e := range expected {
+		if result[i].String() != e {
+			t.Errorf("output %d: expected %s, got %s", i, e, result[i])
+		}
+	}
+}
+
 func TestPoseidonExFirstOutputIsTheHash(t *testing.T) {
 	inputs := []*big.Int{big.NewInt(1), big.NewInt(2), big.NewInt(3)}
 	hash, err := Poseidon(inputs...)

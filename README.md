@@ -3,11 +3,12 @@
 Zeto implements several practical smart contracts on EVM for privacy-preserving fungible and non-fungible tokens that achieve the following security properties, enforced with zero-knowledge proofs:
 
 - **Anonymity** of sender and receiver
-- **Encrypted secrets** stored within transactions
 - **History masking**
 - **KYC** (know your customer)
 
 We provide a variety of token implementations that achieve targeted subsets of these properties. Each token is provided in two variants: one which accepts 2 input UTXOs and 2 output UTXOs per transaction, and a corresponding `_batch` version accepting 10 inputs and outputs per transaction, albeit with higher ZKP overhead.
+
+A token that also stores **encrypted secrets** within transactions, using post-quantum encryption, builds on Zeto in the [zeto-qurrency](https://github.com/LFDT-Paladin/zeto-qurrency) repository.
 
 Refer to the [Zeto website](https://lfdt-paladin.github.io/zeto/latest/) for more information.
 

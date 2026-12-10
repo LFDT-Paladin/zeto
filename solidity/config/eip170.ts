@@ -13,7 +13,6 @@ export const EIP170_BYTE_LIMIT = 24_576;
  */
 export const EIP170_EXEMPT_CONTRACTS: readonly string[] = [
   "Zeto_AnonNullifierBurnable",
-  "Zeto_AnonNullifierQurrency",
 ] as const;
 
 export const EIP170_EXEMPT_CONTRACTS_SET = new Set<string>(

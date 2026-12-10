@@ -13,7 +13,7 @@ import (
 
 // TestTransfer demonstrates how to call the transfer function on the Zeto contract
 func (s *EthE2ETestSuite) TestTransfer() {
-	useNullifier := s.zetoContractName == "Zeto_AnonNullifier" || s.zetoContractName == "Zeto_AnonNullifierQurrency"
+	useNullifier := s.zetoContractName == "Zeto_AnonNullifier"
 	for i := 0; i < s.numRuns; i++ {
 		if useNullifier && i == 0 {
 			// verify that the onchain merkle tree root is empty by calling getRoot
@@ -37,11 +37,7 @@ func (s *EthE2ETestSuite) TestTransfer() {
 			require.Equal(s.T(), s.regularTests[i].Root.String(), result[0].(*big.Int).String())
 			s.T().Logf("Onchain SMT root verified to match offchain root: %s", result[0].(*big.Int).String())
 
-			if s.zetoContractName == "Zeto_AnonNullifierQurrency" {
-				proof = s.generateProof_anon_qurrency(s.regularTests[i])
-			} else {
-				proof = s.generateProof_anon_nullifier(s.regularTests[i])
-			}
+			proof = s.generateProof_anon_nullifier(s.regularTests[i])
 			inputs = s.regularTests[i].Nullifiers
 		} else {
 			proof = s.generateProof_anon(s.regularTests[i])

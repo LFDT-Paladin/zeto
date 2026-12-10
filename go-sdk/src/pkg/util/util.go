@@ -14,7 +14,3 @@ func EncodeToBytes_Anon(proof *prover.Proof) ([]byte, error) {
 func EncodeToBytes_Nullifier(root *big.Int, proof *prover.Proof) ([]byte, error) {
 	return util.EncodeToBytes_Nullifier(root, proof)
 }
-
-func EncodeToBytes_Qurrency(root *big.Int, encryptionNonce *big.Int, encryptedValues []*big.Int, encapsulatedSharedSecret [25]*big.Int, proof *prover.Proof) ([]byte, error) {
-	return util.EncodeToBytes_Qurrency(root, encryptionNonce, encryptedValues, encapsulatedSharedSecret, proof)
-}

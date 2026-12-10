@@ -44,7 +44,7 @@ The test suite supports the following environment variables:
 #### Required
 
 - `ZETO_CONTRACT_ADDRESS`: Address of the deployed Zeto contract
-- `ZETO_CONTRACT_NAME`: Zeto_Anon, Zeto_AnonNullifier or Zeto_AnonNullifierQurrency
+- `ZETO_CONTRACT_NAME`: Zeto_Anon or Zeto_AnonNullifier
 
 #### Optional
 

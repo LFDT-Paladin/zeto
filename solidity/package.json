@@ -21,7 +21,6 @@
     "@nomicfoundation/hardhat-ignition-ethers": "^0.15.0",
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "hardhat-contract-sizer": "^2.10.1",
-    "mlkem": "^2.3.1",
     "prettier": "^3.3.3",
     "snarkjs": "0.7.5",
     "tslog": "^4.10.2",

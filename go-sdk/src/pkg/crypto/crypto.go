@@ -85,31 +85,3 @@ func NewPoseidonHasher() PoseidonHasher {
 func NewSalt() *big.Int {
 	return crypto.NewSalt()
 }
-
-func NewEncryptionNonce() *big.Int {
-	return crypto.NewEncryptionNonce()
-}
-
-func PoseidonEncrypt(msg []*big.Int, key []*big.Int, nonce *big.Int) ([]*big.Int, error) {
-	return crypto.PoseidonEncrypt(msg, key, nonce)
-}
-
-func PoseidonDecrypt(ciphertext []*big.Int, key []*big.Int, nonce *big.Int, length int) ([]*big.Int, error) {
-	return crypto.PoseidonDecrypt(ciphertext, key, nonce, length)
-}
-
-func BytesToBits(data []byte) []uint8 {
-	return crypto.BytesToBits(data)
-}
-
-func BitsToBytes(bits []uint8) ([]byte, error) {
-	return crypto.BitsToBytes(bits)
-}
-
-func RecoverMlkemCiphertextBytes(ciphertext []string) ([]byte, error) {
-	return crypto.RecoverMlkemCiphertextBytes(ciphertext)
-}
-
-func PublicKeyFromSeed(seed []byte) (*PublicKey, error) {
-	return crypto.PublicKeyFromSeed(seed)
-}

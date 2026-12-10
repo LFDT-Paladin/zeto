@@ -204,15 +204,6 @@ export function parseUTXOEvents(
         outputs: event?.args.outputs,
         submitter: event?.args.submitter,
       };
-    } else if (event?.name === "UTXOTransferWithMlkemEncryptedValues") {
-      e = {
-        inputs: event?.args.inputs,
-        outputs: event?.args.outputs,
-        encryptedValues: event?.args.encryptedValues,
-        encryptionNonce: event?.args.encryptionNonce,
-        submitter: event?.args.submitter,
-        encapsulatedSharedSecret: event?.args.encapsulatedSharedSecret,
-      };
     } else if (event?.name === "UTXOMint") {
       e = {
         outputs: event?.args.outputs,

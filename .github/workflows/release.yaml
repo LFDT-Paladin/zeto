@@ -67,8 +67,7 @@ jobs:
         working-directory: ${{ runner.temp }}/zeto-artifacts
         run: |
           tar -czvf zeto-wasm.tar.gz **/*.wasm
-          tar --exclude='*qurrency*' -czvf zeto-test-proving-keys.tar.gz *.zkey *-vkey.json
-          tar -czvf zeto-qurrency-test-proving-keys.tar.gz *qurrency*.zkey *qurrency*-vkey.json
+          tar -czvf zeto-test-proving-keys.tar.gz *.zkey *-vkey.json
 
       - name: Create contract archives
         working-directory: zeto/solidity
@@ -84,7 +83,6 @@ jobs:
           path: |
             ${{ runner.temp }}/zeto-artifacts/zeto-wasm*.tar.gz
             ${{ runner.temp }}/zeto-artifacts/zeto-test-proving-keys*.tar.gz
-            ${{ runner.temp }}/zeto-artifacts/zeto-qurrency-test-proving-keys*.tar.gz
             ${{ runner.temp }}/zeto-artifacts/zeto-contracts*.tar.gz
 
   create-release:
