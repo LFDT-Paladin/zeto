@@ -124,6 +124,31 @@ func TestRecoverMlkemCiphertextBytes(t *testing.T) {
 	assert.EqualError(t, err, "expected last ciphertext to be up to 24 bytes, got 43 bytes")
 }
 
+// A signal stands for a fixed number of ciphertext bytes, also when its high
+// bytes are zero: about 1 ciphertext in 10 has such a signal
+func TestRecoverMlkemCiphertextBytesKeepsZeroBytes(t *testing.T) {
+	ctStrs := make([]string, 25)
+	for i := range ctStrs {
+		ctStrs[i] = "0"
+	}
+	// the bytes 1, 2 and then 29 zero bytes
+	ctStrs[1] = "513"
+	// 24 bytes, of which the last, the most significant, is zero
+	ctStrs[24] = new(big.Int).Lsh(big.NewInt(0xab), 176).String()
+
+	ctBytes, err := RecoverMlkemCiphertextBytes(ctStrs)
+	assert.NoError(t, err)
+	assert.Equal(t, 768, len(ctBytes))
+	expected := make([]byte, 768)
+	expected[31], expected[32] = 1, 2
+	expected[24*31+22] = 0xab
+	assert.Equal(t, expected, ctBytes)
+
+	ctStrs[3] = "-1"
+	_, err = RecoverMlkemCiphertextBytes(ctStrs)
+	assert.EqualError(t, err, "expected ciphertext to be up to 31 bytes, got 1 bytes")
+}
+
 func TestPublicKeyFromSeed(t *testing.T) {
 	seed := []byte{
 		0x3, 0x32, 0xd0, 0xc6,

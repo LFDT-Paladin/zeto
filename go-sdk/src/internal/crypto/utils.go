@@ -59,6 +59,10 @@ func BitsToBytes(bits []uint8) ([]byte, error) {
 	return data, nil
 }
 
+// RecoverMlkemCiphertextBytes turns the ML-KEM ciphertext, as the circuit
+// outputs it, back into bytes. Each signal packs a fixed number of ciphertext
+// bytes, least significant first: 31 in every signal but the last, which has
+// 24. A signal whose high bytes are zero still stands for that many bytes.
 func RecoverMlkemCiphertextBytes(ciphertextStrs []string) ([]byte, error) {
 	var ciphertextBytes []byte
 	for i, str := range ciphertextStrs {
@@ -66,16 +70,14 @@ func RecoverMlkemCiphertextBytes(ciphertextStrs []string) ([]byte, error) {
 		if !OK {
 			return nil, fmt.Errorf("failed to parse big.Int from string: %s", str)
 		}
-		if i < len(ciphertextStrs)-1 {
-			if len(v.Bytes()) > 248/8 {
-				return nil, fmt.Errorf("expected ciphertext to be up to %d bytes, got %d bytes", 248/8, len(v.Bytes()))
-			}
-		} else {
-			if len(v.Bytes()) > 192/8 {
-				return nil, fmt.Errorf("expected last ciphertext to be up to %d bytes, got %d bytes", 192/8, len(v.Bytes()))
-			}
+		size, name := 248/8, "ciphertext"
+		if i == len(ciphertextStrs)-1 {
+			size, name = 192/8, "last ciphertext"
 		}
-		vBytes := v.Bytes()[:]
+		if v.Sign() < 0 || len(v.Bytes()) > size {
+			return nil, fmt.Errorf("expected %s to be up to %d bytes, got %d bytes", name, size, len(v.Bytes()))
+		}
+		vBytes := v.FillBytes(make([]byte, size))
 		reverseSlice(vBytes)
 		ciphertextBytes = append(ciphertextBytes, vBytes...)
 	}
