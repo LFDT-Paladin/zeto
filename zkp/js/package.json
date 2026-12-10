@@ -9,6 +9,7 @@
     "test:e2e": "mocha --exit integration-test/*.js"
   },
   "dependencies": {
+    "@iden3/js-merkletree": "github:kaleido-io/js-merkletree#bls12-381",
     "circomlibjs": "github:kaleido-io/circomlibjs#bls12-381",
     "ethers": "^6.13.2"
   },

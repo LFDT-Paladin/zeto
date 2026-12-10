@@ -16,13 +16,12 @@
 
 const path = require("path");
 const { readFileSync } = require("fs");
-// Poseidon, Jubjub and the sparse Merkle tree over the BLS12-381 scalar field
-// come from the kaleido-io fork of circomlibjs
-const {
-  poseidonBls12381: Poseidon,
-  jubjub,
-  smtBls12381,
-} = require("circomlibjs");
+// Poseidon and Jubjub over the BLS12-381 scalar field come from the kaleido-io
+// fork of circomlibjs
+const { poseidonBls12381: Poseidon, jubjub } = require("circomlibjs");
+// The sparse Merkle tree comes from the kaleido-io fork of js-merkletree, which
+// takes the hash function of a tree from its storage
+const smt = require("@iden3/js-merkletree");
 const {
   genPrivKey,
   genPubKey,
@@ -30,13 +29,21 @@ const {
   formatPrivKey,
   stringifyBigInts,
 } = require("./lib/keys.js");
-const {
-  Merkletree,
-  InMemoryDB,
-  Hash,
-  ZERO_HASH,
-  str2Bytes,
-} = smtBls12381;
+const { Merkletree, Hash, ZERO_HASH, str2Bytes } = smt;
+
+// The hash of the trees that the circuits verify: Poseidon over the BLS12-381
+// scalar field
+const SMT_HASH_ALGORITHM = smt.HashAlgorithm.custom(
+  (elems) => Poseidon.poseidon(elems),
+  Poseidon.R,
+);
+
+// The in-memory storage of js-merkletree, for trees with the hash above
+class InMemoryDB extends smt.InMemoryDB {
+  constructor(prefix) {
+    super(prefix, SMT_HASH_ALGORITHM);
+  }
+}
 const {
   newSalt,
   newEncryptionNonce,

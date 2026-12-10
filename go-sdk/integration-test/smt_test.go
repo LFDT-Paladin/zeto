@@ -94,7 +94,7 @@ func testConcurrentInsertion(t *testing.T, alice *crypto.PublicKey, values []int
 		<-done
 	}
 
-	// the root of the tree that the JS library, smtBls12381 of the circomlibjs fork that zeto-js uses, builds from the same UTXOs
+	// the root of the tree that the JS library, the js-merkletree fork that zeto-js uses with Poseidon over BLS12-381, builds from the same UTXOs
 	assert.Equal(t, "296e56635b9d5f421af2f68457c70deac9f11fbfabff801e86327aa9259fc16f", mt.Root().Hex())
 	assert.Equal(t, "50548826069280010039030693036956037107693520173273843101081437067488930459177", mt.Root().BigInt().Text(10))
 }

@@ -24,7 +24,7 @@ Earlier releases used the BN254 (alt_bn128) pairing curve. BN254 offers roughly 
 The same primitives are implemented four times and held to the same test vectors (`zkp/js/test/data/primitives.json`):
 
 - circuits: Poseidon, Jubjub and the sparse Merkle tree verifier in the `kaleido-io/circomlib` fork (`poseidon_bls12381.circom`, `jubjub.circom`, `smt/smtverifiergeneric.circom`)
-- JavaScript: Poseidon, Jubjub and the sparse Merkle tree in the `kaleido-io/circomlibjs` fork (`poseidonBls12381`, `jubjub`, `smtBls12381`), which `zeto-js` re-exports; key handling in `zkp/js/lib/keys.js`
+- JavaScript: Poseidon and Jubjub in the `kaleido-io/circomlibjs` fork (`poseidonBls12381`, `jubjub`); the sparse Merkle tree in the `kaleido-io/js-merkletree` fork, which takes the hash function as a parameter and is given that Poseidon by `zeto-js`; key handling in `zkp/js/lib/keys.js`
 - Go: Poseidon in the `LFDT-Paladin/smt` module (`pkg/crypto/bls12381`), which `go-sdk/src/pkg/crypto` wraps; keys in `go-sdk/src/pkg/crypto`; the prover in `go-sdk/src/pkg/prover`
 - Solidity: Poseidon in the `kaleido-io/contracts` fork of `@iden3/contracts` (`contracts/lib/hash/PoseidonBLS12381*.sol`); the verifiers in `solidity/contracts/verifiers`
 
@@ -96,6 +96,6 @@ Poseidon over a 255-bit field is more expensive in the EVM than over the 254-bit
 ## Known limitations
 
 - The circuits take `circomlib` from the `bls12-381` branch of the `kaleido-io/circomlib` fork, for the Jubjub templates and a sparse Merkle tree verifier that works over the 255-bit field. The branch is not pinned to a commit, so a change to it changes the circuits.
-- `zeto-js` takes `circomlibjs` from the `bls12-381` branch of the `kaleido-io/circomlibjs` fork in the same way, for the JavaScript counterparts of those primitives.
+- `zeto-js` takes `circomlibjs` from the `bls12-381` branch of the `kaleido-io/circomlibjs` fork in the same way, for the JavaScript counterparts of those primitives, and `@iden3/js-merkletree` from the `bls12-381` branch of the `kaleido-io/js-merkletree` fork for the sparse Merkle tree.
 - `Zeto_AnonNullifierQurrency` exceeds the 24,576-byte contract size limit of EIP-170, as it did before, and can only be deployed on chains that lift the limit.
 - The proving keys and verifiers in the repository come from the insecure test setup described above.
