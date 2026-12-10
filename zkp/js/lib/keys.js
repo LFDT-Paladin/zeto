@@ -41,11 +41,6 @@ function genKeypair() {
   return { privKey, pubKey: genPubKey(privKey) };
 }
 
-// The Diffie-Hellman shared secret between a private key and another party's public key
-function genEcdhSharedKey(privKey, pubKey) {
-  return jubjub.mul(pubKey, formatPrivKey(privKey));
-}
-
 // Deep copy with every bigint turned into its decimal string, for circuit inputs and JSON
 function stringifyBigInts(o) {
   if (typeof o === "bigint") {
@@ -70,6 +65,5 @@ module.exports = {
   genPubKey,
   genKeypair,
   formatPrivKey,
-  genEcdhSharedKey,
   stringifyBigInts,
 };

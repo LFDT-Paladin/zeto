@@ -3,6 +3,7 @@ module github.com/LFDT-Paladin/zeto/go-sdk
 go 1.26.8
 
 require (
+	github.com/LFDT-Paladin/smt v0.2.1-0.20261210023257-b7fc626b4c35
 	github.com/consensys/gnark-crypto v0.22.0
 	github.com/stretchr/testify v1.12.1
 )
@@ -25,7 +26,6 @@ require (
 	golang.org/x/term v0.46.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
-	gopkg.in/tomb.v1 v1.0.0-20141024135613-dd632973f1e7 // indirect
 )
 
 require (

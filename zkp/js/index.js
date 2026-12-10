@@ -28,7 +28,6 @@ const {
   genPubKey,
   genKeypair,
   formatPrivKey,
-  genEcdhSharedKey,
   stringifyBigInts,
 } = require("./lib/keys.js");
 const {
@@ -77,7 +76,6 @@ module.exports = {
   genPubKey,
   genKeypair,
   formatPrivKey,
-  genEcdhSharedKey,
   stringifyBigInts,
   Merkletree,
   InMemoryDB,

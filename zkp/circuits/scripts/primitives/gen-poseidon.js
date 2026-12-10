@@ -36,7 +36,11 @@ const write = (file, content) => {
   console.log(`wrote ${path.relative(root, file)}`);
 };
 
-// JSON, shared by the JS and Go implementations
+// JSON: the form of the constants that the JS and Go implementations keep,
+// in the circomlibjs fork (src/poseidon_bls12381_constants.js) and in the smt
+// module (internal/crypto/bls12381/poseidon_constants.json). It is written
+// only when asked for, to compare with those copies or to regenerate them:
+//   node gen-poseidon.js --json <file>
 const json = JSON.stringify(
   {
     prime: BLS12_381_R.toString(),
@@ -51,10 +55,10 @@ const json = JSON.stringify(
   null,
   1,
 );
-write(
-  path.join(root, "go-sdk/src/internal/crypto/poseidon_constants.json"),
-  json,
-);
+const jsonFlag = process.argv.indexOf("--json");
+if (jsonFlag !== -1 && process.argv[jsonFlag + 1]) {
+  write(path.resolve(process.argv[jsonFlag + 1]), json);
+}
 
 // circom: one function per constant kind, selecting on the state width
 const select = (value, fallback) =>

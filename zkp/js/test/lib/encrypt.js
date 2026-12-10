@@ -20,30 +20,24 @@ const crypto = require("crypto");
 const { wasm: wasm_tester } = require("circom_tester");
 const {
   genKeypair,
-  genEcdhSharedKey,
   stringifyBigInts,
 } = require("../../index.js");
 const { poseidonEncrypt, poseidonDecrypt } = require("../../lib/util.js");
 
 describe("Encryption circuit tests", () => {
   let circuit;
-  let senderPrivKey, senderPubKey, receiverPrivKey, receiverPubKey;
+  // the key is two field elements. In the Qurrency token they are the
+  // coordinates of a curve point derived from the ML-KEM shared secret.
+  let key;
   before(async function () {
     this.timeout(60000);
 
     circuit = await wasm_tester(join(__dirname, "../circuits/encrypt.circom"), { prime: "bls12381" });
 
-    let keypair = genKeypair();
-    senderPrivKey = keypair.privKey;
-    senderPubKey = keypair.pubKey;
-
-    keypair = genKeypair();
-    receiverPrivKey = keypair.privKey;
-    receiverPubKey = keypair.pubKey;
+    key = genKeypair().pubKey;
   });
 
   it("using poseidonEncrypt() to generate the cipher text, and poseidonDecrypt() to recover the plain text", async () => {
-    const key = genEcdhSharedKey(senderPrivKey, receiverPubKey);
     const hex = crypto.randomBytes(16).toString("hex");
     const nonce = BigInt(`0x${hex}`);
 
@@ -53,13 +47,11 @@ describe("Encryption circuit tests", () => {
       nonce,
     );
 
-    const recoveredKey = genEcdhSharedKey(receiverPrivKey, senderPubKey);
-    const plainText = await poseidonDecrypt(result, recoveredKey, nonce, 2);
+    const plainText = await poseidonDecrypt(result, key, nonce, 2);
     expect(plainText).to.deep.equal([1234567890n, 2345678901n]);
   });
 
   it("using poseidonEncrypt() to generate the cipher text with inputs longer than 3, and poseidonDecrypt() to recover the plain text", async () => {
-    const key = genEcdhSharedKey(senderPrivKey, receiverPubKey);
     const hex = crypto.randomBytes(16).toString("hex");
     const nonce = BigInt(`0x${hex}`);
 
@@ -69,8 +61,7 @@ describe("Encryption circuit tests", () => {
       nonce,
     );
 
-    const recoveredKey = genEcdhSharedKey(receiverPrivKey, senderPubKey);
-    const plainText = await poseidonDecrypt(result, recoveredKey, nonce, 4);
+    const plainText = await poseidonDecrypt(result, key, nonce, 4);
     expect(plainText).to.deep.equal([
       1234567890n,
       2345678901n,
@@ -80,7 +71,6 @@ describe("Encryption circuit tests", () => {
   });
 
   it("should generate the cipher text in the proof circuit, which can be decrypted by the receiver", async () => {
-    const key = genEcdhSharedKey(senderPrivKey, receiverPubKey);
     const hex = crypto.randomBytes(16).toString("hex");
     const nonce = BigInt(`0x${hex}`);
 
@@ -93,9 +83,7 @@ describe("Encryption circuit tests", () => {
     const witness = await circuit.calculateWitness(circuitInputs);
 
     const ciphertext = witness.slice(1, 5).map((x) => BigInt(x));
-    const recoveredKey = genEcdhSharedKey(receiverPrivKey, senderPubKey);
-
-    const plainText = await poseidonDecrypt(ciphertext, recoveredKey, nonce, 2);
+    const plainText = await poseidonDecrypt(ciphertext, key, nonce, 2);
     expect(plainText).to.deep.equal([1234567890n, 2345678901n]);
   });
 });

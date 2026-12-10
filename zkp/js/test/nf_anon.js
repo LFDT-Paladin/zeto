@@ -152,7 +152,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template Zeto_\d+ line: 51/);
+    expect(error).to.match(/Error in template Zeto_\d+ line: 50/);
     expect(error).to.match(
       /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );
@@ -208,7 +208,7 @@ describe("main circuit tests for Zeto non-fungible tokens with anonymity without
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template Zeto_\d+ line: 51/);
+    expect(error).to.match(/Error in template Zeto_\d+ line: 50/);
     expect(error).to.match(
       /Error in template CheckHashesForTokenIdAndUri_\d+ line: 51/,
     );

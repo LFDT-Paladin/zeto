@@ -19,6 +19,8 @@ package crypto
 import (
 	"math/big"
 
+	"github.com/LFDT-Paladin/smt/pkg/crypto/bls12381"
+	smtcore "github.com/LFDT-Paladin/smt/pkg/utxo/core"
 	"github.com/LFDT-Paladin/zeto/go-sdk/internal/crypto"
 )
 
@@ -71,26 +73,12 @@ func PoseidonEx(inputs []*big.Int, nOuts int) ([]*big.Int, error) {
 }
 
 // PoseidonHasher is the Poseidon hash of the Zeto circuits in the form that a
-// sparse merkle tree takes its hash function: it satisfies the Hasher and
-// FieldHasher interfaces of the github.com/LFDT-Paladin/smt module.
-type PoseidonHasher struct{}
+// sparse merkle tree takes its hash function: the Hasher and FieldHasher
+// interfaces of the github.com/LFDT-Paladin/smt module, which implements it.
+type PoseidonHasher = smtcore.FieldHasher
 
-func NewPoseidonHasher() *PoseidonHasher {
-	return &PoseidonHasher{}
-}
-
-func (h *PoseidonHasher) Hash(inputs []*big.Int) (*big.Int, error) {
-	return crypto.Poseidon(inputs...)
-}
-
-// CheckInRange tells if the value is an element of the field of the circuits
-func (h *PoseidonHasher) CheckInRange(a *big.Int) bool {
-	return crypto.IsFieldElement(a)
-}
-
-// Modulus returns the order of the field of the circuits
-func (h *PoseidonHasher) Modulus() *big.Int {
-	return crypto.FieldModulus()
+func NewPoseidonHasher() PoseidonHasher {
+	return bls12381.NewPoseidonHasher()
 }
 
 // NewSalt returns a random element of the field of the circuits.
@@ -108,10 +96,6 @@ func PoseidonEncrypt(msg []*big.Int, key []*big.Int, nonce *big.Int) ([]*big.Int
 
 func PoseidonDecrypt(ciphertext []*big.Int, key []*big.Int, nonce *big.Int, length int) ([]*big.Int, error) {
 	return crypto.PoseidonDecrypt(ciphertext, key, nonce, length)
-}
-
-func GenerateECDHSharedSecret(privKey *PrivateKey, pubKey *PublicKey) (*Point, error) {
-	return crypto.GenerateECDHSharedSecret(privKey, pubKey)
 }
 
 func BytesToBits(data []byte) []uint8 {

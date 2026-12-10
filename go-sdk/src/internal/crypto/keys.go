@@ -72,11 +72,6 @@ func (k *PrivateKey) Public() *PublicKey {
 	return p
 }
 
-// Point returns the public key as a curve point.
-func (p *PublicKey) Point() *Point {
-	return (*Point)(p)
-}
-
 // PublicKeyFromScalar multiplies the generator of the prime subgroup by the
 // private key scalar. Like the circuits, it only accepts scalars below the
 // order of the subgroup.
@@ -92,20 +87,6 @@ func PublicKeyFromScalar(scalar *big.Int) (*PublicKey, error) {
 
 func fromAffine(p *twistededwards.PointAffine) *Point {
 	return &Point{X: p.X.BigInt(new(big.Int)), Y: p.Y.BigInt(new(big.Int))}
-}
-
-// toAffine checks that the coordinates are field elements of a point on the curve.
-func (p *Point) toAffine() (*twistededwards.PointAffine, error) {
-	if p == nil || !IsFieldElement(p.X) || !IsFieldElement(p.Y) {
-		return nil, errors.New("point coordinates are not field elements")
-	}
-	var a twistededwards.PointAffine
-	a.X.SetBigInt(p.X)
-	a.Y.SetBigInt(p.Y)
-	if !a.IsOnCurve() {
-		return nil, errors.New("point is not on the curve")
-	}
-	return &a, nil
 }
 
 // NewSalt returns a random element of the field of the circuits.

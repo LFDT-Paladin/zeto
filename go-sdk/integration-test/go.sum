@@ -1,7 +1,7 @@
 github.com/DataDog/zstd v1.4.5 h1:EndNeuB0l9syBZhut0wns3gV1hL8zX8LIu6ZiVHWLIQ=
 github.com/DataDog/zstd v1.4.5/go.mod h1:1jcaCB/ufaK+sKp1NBhlGmpz41jOoPQ35bpF36t7BBo=
-github.com/LFDT-Paladin/smt v0.2.1-0.20261209233351-893ec2a39f95 h1:6ydPfv9KgmKrIWEoW5Z1BdhktY+loiwDbWn4rEkpgrA=
-github.com/LFDT-Paladin/smt v0.2.1-0.20261209233351-893ec2a39f95/go.mod h1:qFxOifS13opesfbLWpcqBXzQs6PGOU2tgyR7XI104dg=
+github.com/LFDT-Paladin/smt v0.2.1-0.20261210023257-b7fc626b4c35 h1:V8Pj0HtcauKuaG8aHYU/B1rtSyAzf+G1+M6x2Kg8G+8=
+github.com/LFDT-Paladin/smt v0.2.1-0.20261210023257-b7fc626b4c35/go.mod h1:3/xx2jewpE0mFThCBxwkd8OPD7ZE6gZehS7A/UGIjnU=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/ProjectZKM/Ziren/crates/go-runtime/zkvm_runtime v0.0.0-20260127004537-287a9d08ff86 h1:tsmFIxYj1mSmIvJfdVHlfyBHuFwVuCXbijoLwJ2XldQ=
