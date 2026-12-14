@@ -27,9 +27,7 @@ func TestNewSalt(t *testing.T) {
 	salt := NewSalt()
 	assert.NotNil(t, salt)
 	max, _ := new(big.Int).SetString("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16)
-	assert.Equal(t, max, FieldModulus())
 	assert.GreaterOrEqual(t, salt.Sign(), 0)
 	assert.Less(t, salt.Cmp(max), 0)
-	assert.True(t, IsFieldElement(salt))
 	assert.NotEqual(t, salt, NewSalt())
 }

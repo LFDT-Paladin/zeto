@@ -53,23 +53,23 @@ func SubgroupOrder() *big.Int {
 
 // FieldModulus returns the prime of the field that the circuits work in.
 func FieldModulus() *big.Int {
-	return crypto.FieldModulus()
+	return bls12381.FieldModulus()
 }
 
 // IsFieldElement tells whether v is in the range [0, FieldModulus()).
 func IsFieldElement(v *big.Int) bool {
-	return crypto.IsFieldElement(v)
+	return bls12381.IsFieldElement(v)
 }
 
 // Poseidon hashes field elements, as the Poseidon circuit template does.
 func Poseidon(inputs ...*big.Int) (*big.Int, error) {
-	return crypto.Poseidon(inputs...)
+	return bls12381.Poseidon(inputs...)
 }
 
 // PoseidonEx returns the first nOuts elements of the permuted Poseidon state,
 // as the PoseidonEx circuit template does.
 func PoseidonEx(inputs []*big.Int, nOuts int) ([]*big.Int, error) {
-	return crypto.PoseidonEx(inputs, nOuts)
+	return bls12381.PoseidonEx(inputs, nOuts)
 }
 
 // PoseidonHasher is the Poseidon hash of the Zeto circuits in the form that a
