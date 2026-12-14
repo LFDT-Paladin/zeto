@@ -63,7 +63,7 @@ require (
 )
 
 require (
-	github.com/cloudflare/circl v1.6.1
+	github.com/cloudflare/circl v1.6.3
 	github.com/dchest/blake512 v1.0.0 // indirect
 	github.com/hyperledger-firefly/signer v1.2.1
 	github.com/iden3/go-iden3-crypto v0.0.17
