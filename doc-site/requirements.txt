@@ -1,5 +1,5 @@
 babel==2.16.0
-bracex==3.0
+bracex==3.2.4
 certifi==2026.10.19
 charset-normalizer==3.4.0
 click==8.1.7
