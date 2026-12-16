@@ -15,7 +15,10 @@
 // limitations under the License.
 
 import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
-import { SmtLibModule, ZetoLockableLibModule } from "./lib/deps";
+import {
+  NullifierStorageDeployerModule,
+  ZetoLockableLibModule,
+} from "./lib/deps";
 
 const VerifierModule = buildModule(
   "Groth16Verifier_NfAnonNullifierTransfer",
@@ -42,9 +45,16 @@ const LockVerifierModule = buildModule("Groth16Verifier_NfAnon", (m) => {
 
 export default buildModule("Zeto_NfAnonNullifier", (m) => {
   const { zetoLockableLib } = m.useModule(ZetoLockableLibModule);
-  const { smtLib, poseidon2, poseidon3 } = m.useModule(SmtLibModule);
+  const { nullifierStorageDeployer } = m.useModule(
+    NullifierStorageDeployerModule,
+  );
   const { verifier } = m.useModule(VerifierModule);
   const { verifier: lockVerifier } = m.useModule(LockVerifierModule);
 
-  return { verifier, lockVerifier, smtLib, poseidon2, poseidon3, zetoLockableLib };
+  return {
+    verifier,
+    lockVerifier,
+    nullifierStorageDeployer,
+    zetoLockableLib,
+  };
 });
