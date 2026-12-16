@@ -131,7 +131,7 @@ const downloadAndVerifyPtau = async (ptau) => {
   if (!compileOnly && !fs.existsSync(ptauFile)) {
     log(ptau, `PTAU file does not exist, downloading and verifying`);
     try {
-      const response = await axios.get(`https://storage.googleapis.com/zkevm/ptau/${ptau}.ptau`, {
+      const response = await axios.get(`https://circom.info/${ptau}.ptau`, {
         responseType: 'stream',
       });
 
