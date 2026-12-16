@@ -18,7 +18,7 @@ pragma solidity ^0.8.27;
 import {IZetoInitializable} from "./interfaces/IZetoInitializable.sol";
 import {ZetoNonFungible} from "./zeto_non_fungible.sol";
 import {IZetoStorage} from "./interfaces/IZetoStorage.sol";
-import {NullifierStorage} from "./storage/nullifier.sol";
+import {NullifierStorageDeployer} from "./storage/nullifier_storage_deployer.sol";
 
 /// @title A sample base implementation of a Zeto based non-fungible token
 ///        contract with nullifier-based history masking.
@@ -33,7 +33,7 @@ abstract contract ZetoNonFungibleNullifier is ZetoNonFungible {
         address initialOwner,
         IZetoInitializable.VerifiersInfo calldata verifiers
     ) internal onlyInitializing {
-        IZetoStorage storage_ = new NullifierStorage();
+        IZetoStorage storage_ = NullifierStorageDeployer.deploy();
         __ZetoNonFungible_init(
             name_,
             symbol_,

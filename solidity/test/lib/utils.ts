@@ -22,12 +22,19 @@ import {
 import {
   genKeypair,
   formatPrivKeyForBabyJub,
+  genEcdhSharedKey,
 } from "maci-crypto";
 import { Logger, ILogObj } from "tslog";
 const logLevel = process.env.LOG_LEVEL || "3";
 export const logger: Logger<ILogObj> = new Logger({ name: "e2e", minLevel: parseInt(logLevel) });
 
-import { Poseidon, newSalt, tokenUriHash } from "zeto-js";
+import {
+  Poseidon,
+  newSalt,
+  newClawbackUTXO as newClawbackNote,
+  tokenUriHash,
+  CLAWBACK_NULLIFIER_DOMAIN_TAG,
+} from "zeto-js";
 
 const poseidonHash3 = Poseidon.poseidon3;
 const poseidonHash4 = Poseidon.poseidon4;
@@ -73,6 +80,38 @@ export function newUTXO(value: number, owner: User, salt?: bigint): UTXO {
     owner.babyJubPublicKey[1],
   ]);
   return { value, hash, salt };
+}
+
+// Creates a note whose commitment also binds the clawback authority that can
+// seize it.
+export function newClawbackUTXO(
+  value: number,
+  owner: User,
+  clawbackAuthority: User,
+  salt?: bigint,
+): UTXO {
+  return newClawbackNote(
+    value,
+    owner.babyJubPublicKey,
+    clawbackAuthority.babyJubPublicKey,
+    salt,
+  );
+}
+
+// Computes a clawback nullifier as the circuits do. zeto-js has the same helper,
+// but it derives the shared key with a different maci-crypto release, which
+// formats private keys differently from the one these tests generate keys with.
+export function computeClawbackNullifier(
+  ecdhPrivKey: BigInt,
+  counterpartyPubKey: BigInt[],
+  commitment: BigInt,
+): BigInt {
+  const shared = genEcdhSharedKey(ecdhPrivKey, counterpartyPubKey);
+  return poseidonHash3([
+    commitment,
+    Poseidon.poseidon2([shared[0], shared[1]]),
+    CLAWBACK_NULLIFIER_DOMAIN_TAG,
+  ]);
 }
 
 export function newAssetUTXO(

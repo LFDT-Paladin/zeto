@@ -42,6 +42,24 @@ jobs:
         run: |
           npm install
 
+      # Pinned, like circom above and every action in this file. The gate reads
+      # circomspect's own output, so a release that rewords it would change what
+      # the gate enforces. circomspect has no --version flag, so the version can
+      # only be fixed at the install site.
+      - name: Cache circomspect
+        id: cache-circomspect
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cargo/bin/circomspect
+          key: circomspect-${{ runner.os }}-0.9.0
+
+      - name: Install circomspect
+        if: steps.cache-circomspect.outputs.cache-hit != 'true'
+        run: cargo install circomspect --locked --version 0.9.0
+
+      - name: Check circomspect coverage
+        run: ./zkp/circuits/scripts/circomspect-coverage.sh
+
       - name: Run circuit unit tests
         working-directory: zkp/js
         run: |

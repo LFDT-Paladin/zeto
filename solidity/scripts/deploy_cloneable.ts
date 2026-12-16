@@ -12,7 +12,7 @@ import { getLinkedContractFactory, deploy } from "./lib/common";
 export async function deployFungible(tokenName: string) {
   const { erc20 } = await ignition.deploy(erc20Module);
   const verifiersDeployer = require(`./tokens/${tokenName}`);
-  const { deployer, args, libraries } =
+  const { deployer, args, libraries, forcedTransferVerifier } =
     await verifiersDeployer.deployDependencies();
 
   let zetoFactory;
@@ -34,7 +34,7 @@ export async function deployFungible(tokenName: string) {
   logger.debug(`ERC20 deployed:     ${erc20.target}`);
   logger.debug(`ZetoToken impl deployed: ${zetoImpl.target}`);
 
-  return { deployer, zetoImpl, erc20, args };
+  return { deployer, zetoImpl, erc20, args, forcedTransferVerifier };
 }
 
 export async function deployNonFungible(tokenName: string) {

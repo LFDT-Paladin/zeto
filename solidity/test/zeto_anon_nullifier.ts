@@ -321,6 +321,13 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
     let aliceUtxo30: UTXO;
     let aliceUtxo70: UTXO;
 
+    function eventNames(result: ContractTransactionReceipt) {
+      return result.logs.map(
+        (l) =>
+          (zeto.interface.parseLog(l) ?? erc20.interface.parseLog(l))?.name,
+      );
+    }
+
     beforeEach(async function () {
       // this.skip();
     });
@@ -361,6 +368,8 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
         await smtAlice.add(aliceUtxo70.hash, aliceUtxo70.hash);
         await smtBob.add(aliceUtxo30.hash, aliceUtxo30.hash);
         await smtBob.add(aliceUtxo70.hash, aliceUtxo70.hash);
+        // UTXOMint is emitted before the ERC20 is pulled from the depositor.
+        expect(eventNames(result!)).to.deep.equal(["UTXOMint", "Transfer"]);
       });
     });
 
@@ -546,6 +555,8 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
         await smtAlice.add(withdrawChangesUTXO.hash, withdrawChangesUTXO.hash);
         const events = parseUTXOEvents(zeto, result);
         withdrawEvent = events[1];
+        // UTXOWithdraw is emitted after the ERC20 is paid out.
+        expect(eventNames(result!)).to.deep.equal(["Transfer", "UTXOWithdraw"]);
       });
 
       it("Bob also locally tracks the new UTXOs from the withdraw event inside the SMT", async function () {

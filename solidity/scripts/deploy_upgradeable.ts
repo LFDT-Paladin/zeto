@@ -19,7 +19,7 @@ export async function deployFungible(tokenName: string, erc20Address?: string) {
     logger.debug(`Using existing ERC20 contract at: ${erc20.target}`);
   }
   const verifiersDeployer = require(`./tokens/${tokenName}`);
-  const { deployer, args, libraries } =
+  const { deployer, args, forcedTransferVerifier, libraries } =
     await verifiersDeployer.deployDependencies();
 
   let zetoFactory;
@@ -42,6 +42,13 @@ export async function deployFungible(tokenName: string, erc20Address?: string) {
 
   const tx3 = await zeto.connect(deployer).setERC20(erc20.target);
   await tx3.wait();
+
+  if (forcedTransferVerifier) {
+    const tx4 = await zeto
+      .connect(deployer)
+      .setForcedTransferVerifier(forcedTransferVerifier);
+    await tx4.wait();
+  }
 
   logger.debug(`ZetoToken deployed: ${zeto.target}`);
 
