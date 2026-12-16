@@ -299,7 +299,7 @@ function parseEscrowEvent(
 // tuple (no merkle root prefix, since Zeto_Anon is non-nullifier).
 function encodeProofOnly(proof: any) {
   return new AbiCoder().encode(
-    ["tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [proof],
   );
 }

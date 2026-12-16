@@ -17,7 +17,7 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../../index.js");
 const { Poseidon, newSalt } = require("../../index.js");
 
 const poseidonHash3 = Poseidon.poseidon3;
@@ -30,14 +30,12 @@ describe("check-nullifiers circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../circuits/check-nullifiers.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../circuits/check-nullifiers.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
     sender.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(sender.privKey);
+    senderPrivateKey = formatPrivKey(sender.privKey);
   });
 
   it("should return true for valid witness", async () => {

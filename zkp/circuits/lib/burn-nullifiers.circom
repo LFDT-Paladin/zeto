@@ -37,8 +37,7 @@ template BurnNullifiers(numInputs, nSMTLevels) {
   signal input inputCommitments[numInputs];
   signal input inputValues[numInputs];
   signal input inputSalts[numInputs];
-  // must be properly hashed and trimmed to be compatible with the BabyJub curve.
-  // Reference: https://github.com/iden3/circomlib/blob/master/test/babyjub.js#L103
+  // a scalar below the order of the prime subgroup of the Jubjub curve
   signal input ownerPrivateKey;
   signal input root;
   signal input merkleProof[numInputs][nSMTLevels];
@@ -52,7 +51,7 @@ template BurnNullifiers(numInputs, nSMTLevels) {
   // the sender really owns the private key for the input
   // UTXOs
   var ownerPubKeyAx, ownerPubKeyAy;
-  (ownerPubKeyAx, ownerPubKeyAy) = BabyPbk()(in <== ownerPrivateKey);
+  (ownerPubKeyAx, ownerPubKeyAy) = JubjubPbk()(in <== ownerPrivateKey);
 
   var ownerPublicKeys[numInputs][2];
   for (var i = 0; i < numInputs; i++) {

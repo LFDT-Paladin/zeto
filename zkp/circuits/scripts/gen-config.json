@@ -2,72 +2,52 @@
   "circomVersion": "2.2.2",
   "circuits": {
     "anon": {
-      "ptau": "powersOfTau28_hez_final_13",
-      "batchPtau": "powersOfTau28_hez_final_15"
-    },
-    "anon_enc": {
-      "ptau": "powersOfTau28_hez_final_15",
-      "batchPtau": "powersOfTau28_hez_final_17"
+      "ptau": "powersOfTau_bls12381_12",
+      "batchPtau": "powersOfTau_bls12381_14"
     },
     "anon_nullifier_transfer": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_19"
-    },
-    "anon_nullifier_qurrency_transfer": {
-      "ptau": "powersOfTau28_hez_final_21",
-      "batchPtau": "powersOfTau28_hez_final_22"
+      "ptau": "powersOfTau_bls12381_16",
+      "batchPtau": "powersOfTau_bls12381_18"
     },
     "anon_nullifier_kyc_transfer": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_19"
+      "ptau": "powersOfTau_bls12381_16",
+      "batchPtau": "powersOfTau_bls12381_19"
     },
     "anon_nullifier_kyc_transferLocked": {
-      "ptau": "powersOfTau28_hez_final_15",
-      "batchPtau": "powersOfTau28_hez_final_17"
-    },
-    "anon_enc_nullifier_non_repudiation": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_19"
-    },
-    "anon_enc_nullifier": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_19"
-    },
-    "anon_enc_nullifier_kyc": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_20"
+      "ptau": "powersOfTau_bls12381_15",
+      "batchPtau": "powersOfTau_bls12381_16"
     },
     "nf_anon": {
-      "ptau": "powersOfTau28_hez_final_13"
+      "ptau": "powersOfTau_bls12381_12"
     },
     "nf_anon_nullifier_transfer": {
-      "ptau": "powersOfTau28_hez_final_16"
+      "ptau": "powersOfTau_bls12381_15"
     },
     "deposit": {
-      "ptau": "powersOfTau28_hez_final_11"
+      "ptau": "powersOfTau_bls12381_10"
     },
     "deposit_kyc": {
-      "ptau": "powersOfTau28_hez_final_15"
+      "ptau": "powersOfTau_bls12381_14"
     },
     "withdraw": {
-      "ptau": "powersOfTau28_hez_final_13",
-      "batchPtau": "powersOfTau28_hez_final_14"
+      "ptau": "powersOfTau_bls12381_12",
+      "batchPtau": "powersOfTau_bls12381_13"
     },
     "withdraw_nullifier": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_19"
+      "ptau": "powersOfTau_bls12381_16",
+      "batchPtau": "powersOfTau_bls12381_18"
     },
     "check_nullifiers": {
-      "ptau": "powersOfTau28_hez_final_13",
+      "ptau": "powersOfTau_bls12381_12",
       "skipSolidityGeneration": true
     },
     "burn": {
-      "ptau": "powersOfTau28_hez_final_13",
-      "batchPtau": "powersOfTau28_hez_final_14"
+      "ptau": "powersOfTau_bls12381_12",
+      "batchPtau": "powersOfTau_bls12381_13"
     },
     "burn_nullifier": {
-      "ptau": "powersOfTau28_hez_final_17",
-      "batchPtau": "powersOfTau28_hez_final_19"
+      "ptau": "powersOfTau_bls12381_16",
+      "batchPtau": "powersOfTau_bls12381_18"
     }
   }
 }

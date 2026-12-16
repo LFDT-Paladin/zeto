@@ -19,10 +19,15 @@ pragma solidity ^0.8.27;
 /// @author Kaleido, Inc.
 /// @dev Implements common utility functions, such as proofs hashing and sorting
 library Commonlib {
+    /// @dev A Groth16 proof over the BLS12-381 pairing curve, in the encoding
+    ///      of the EIP-2537 precompiles: every base field element takes two
+    ///      words (64 bytes, big-endian, of which the top 16 are zero).
+    ///      pA and pC are G1 points (x, y). pB is a G2 point
+    ///      (x.c0, x.c1, y.c0, y.c1).
     struct Proof {
-        uint[2] pA;
-        uint[2][2] pB;
-        uint[2] pC;
+        uint256[4] pA;
+        uint256[8] pB;
+        uint256[4] pC;
     }
 
     function padUintArray(
@@ -46,17 +51,6 @@ library Commonlib {
     function getProofHash(
         Proof calldata proof
     ) internal pure returns (bytes32) {
-        uint[8] memory inputs = [
-            proof.pA[0],
-            proof.pA[1],
-            proof.pB[0][0],
-            proof.pB[0][1],
-            proof.pB[1][0],
-            proof.pB[1][1],
-            proof.pC[0],
-            proof.pC[1]
-        ];
-
-        return keccak256(abi.encodePacked(inputs));
+        return keccak256(abi.encodePacked(proof.pA, proof.pB, proof.pC));
     }
 }

@@ -17,7 +17,7 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair } = require("maci-crypto");
+const { genKeypair } = require("../../index.js");
 const { Poseidon, newSalt } = require("../../index.js");
 
 const poseidonHash = Poseidon.poseidon4;
@@ -30,9 +30,7 @@ describe("check-hashes circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../circuits/check-hashes.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../circuits/check-hashes.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
@@ -185,6 +183,6 @@ describe("check-hashes circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckHashes_76 line: 45/); // hash check failed
+    expect(error).to.match(/Error in template CheckHashes_\d+ line: 45/); // hash check failed
   });
 });

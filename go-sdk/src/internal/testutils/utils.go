@@ -19,27 +19,23 @@ package testutils
 import (
 	"math/big"
 
-	"github.com/iden3/go-iden3-crypto/babyjub"
+	"github.com/LFDT-Paladin/zeto/go-sdk/internal/crypto"
 )
 
 type User struct {
-	PrivateKey       *babyjub.PrivateKey
-	PublicKey        *babyjub.PublicKey
+	PrivateKey       *crypto.PrivateKey
+	PublicKey        *crypto.PublicKey
 	PrivateKeyBigInt *big.Int
 }
 
-// generate a new BabyJub keypair
 func NewKeypair() *User {
-	// generate babyJubjub private key randomly
-	babyJubjubPrivKey := babyjub.NewRandPrivKey()
-	// generate public key from private key
-	babyJubjubPubKey := babyJubjubPrivKey.Public()
-	// convert the private key to big.Int for use inside circuits
-	privKeyBigInt := babyjub.SkToBigInt(&babyJubjubPrivKey)
+	// generate a private key randomly
+	privKey := crypto.NewPrivateKey()
 
 	return &User{
-		PrivateKey:       &babyJubjubPrivKey,
-		PublicKey:        babyJubjubPubKey,
-		PrivateKeyBigInt: privKeyBigInt,
+		PrivateKey: &privKey,
+		PublicKey:  privKey.Public(),
+		// the private key as a number, for use inside circuits
+		PrivateKeyBigInt: privKey.Scalar(),
 	}
 }

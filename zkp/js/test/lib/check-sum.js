@@ -24,9 +24,7 @@ describe("check-sum circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../circuits/check-sum.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../circuits/check-sum.circom"), { prime: "bls12381" });
   });
 
   it("should return true for valid witness", async () => {
@@ -61,6 +59,6 @@ describe("check-sum circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckSum_2 line: 40/);
+    expect(error).to.match(/Error in template CheckSum_\d+ line: 40/);
   });
 });

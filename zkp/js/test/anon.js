@@ -19,9 +19,9 @@ const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
 const {
   genKeypair,
-  formatPrivKeyForBabyJub,
+  formatPrivKey,
   stringifyBigInts,
-} = require("maci-crypto");
+} = require("../index.js");
 const { Poseidon, newSalt } = require("../index.js");
 
 const poseidonHash = Poseidon.poseidon4;
@@ -35,7 +35,7 @@ describe("main circuit tests for Zeto fungible tokens with anonymity without enc
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(join(__dirname, "../../circuits/anon.circom"));
+    circuit = await wasm_tester(join(__dirname, "../../circuits/anon.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
@@ -80,7 +80,7 @@ describe("main circuit tests for Zeto fungible tokens with anonymity without enc
     const outputCommitments = [output1, output2];
 
     const otherInputs = stringifyBigInts({
-      inputOwnerPrivateKey: formatPrivKeyForBabyJub(sender.privKey),
+      inputOwnerPrivateKey: formatPrivKey(sender.privKey),
     });
 
     const witness = await circuit.calculateWitness(
@@ -143,7 +143,7 @@ describe("main circuit tests for Zeto fungible tokens with anonymity without enc
     const outputCommitments = [output1, output2];
 
     const otherInputs = stringifyBigInts({
-      inputOwnerPrivateKey: formatPrivKeyForBabyJub(sender.privKey),
+      inputOwnerPrivateKey: formatPrivKey(sender.privKey),
     });
 
     let err;
@@ -165,6 +165,6 @@ describe("main circuit tests for Zeto fungible tokens with anonymity without enc
       err = e;
     }
     // console.log(err);
-    expect(err).to.match(/Error in template CheckSum_93 line: 40/);
+    expect(err).to.match(/Error in template CheckSum_\d+ line: 40/);
   });
 });

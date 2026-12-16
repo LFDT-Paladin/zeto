@@ -77,8 +77,8 @@ export async function prepareDepositProof(signer: User, outputs: [UTXO, UTXO]) {
     [BigNumberish, BigNumberish],
     [BigNumberish, BigNumberish],
   ] = [
-    signer.babyJubPublicKey,
-    outputs[1].hash ? signer.babyJubPublicKey : [0n, 0n],
+    signer.publicKey,
+    outputs[1].hash ? signer.publicKey : [0n, 0n],
   ] as [[BigNumberish, BigNumberish], [BigNumberish, BigNumberish]];
 
   const inputObj = {
@@ -135,8 +135,8 @@ export async function prepareDepositKycProof(
     [BigNumberish, BigNumberish],
     [BigNumberish, BigNumberish],
   ] = [
-    signer.babyJubPublicKey,
-    outputs[1].hash ? signer.babyJubPublicKey : [0n, 0n],
+    signer.publicKey,
+    outputs[1].hash ? signer.publicKey : [0n, 0n],
   ] as [[BigNumberish, BigNumberish], [BigNumberish, BigNumberish]];
 
   const inputObj = {
@@ -186,7 +186,7 @@ export async function prepareWithdrawProof(
   const outputCommitments: [BigNumberish] = [output.hash] as [BigNumberish];
   const outputValues = [BigInt(output.value || 0n)];
   const outputOwnerPublicKeys: [[BigNumberish, BigNumberish]] = [
-    signer.babyJubPublicKey,
+    signer.publicKey,
   ] as [[BigNumberish, BigNumberish]];
 
   const inputObj = {
@@ -249,7 +249,7 @@ export async function prepareNullifierWithdrawProof(
   const outputCommitments: [BigNumberish] = [output.hash] as [BigNumberish];
   const outputValues = [BigInt(output.value || 0n)];
   const outputOwnerPublicKeys: [[BigNumberish, BigNumberish]] = [
-    signer.babyJubPublicKey,
+    signer.publicKey,
   ] as [[BigNumberish, BigNumberish]];
 
   const inputObj = {
@@ -411,14 +411,14 @@ export async function prepareNullifierBurnProof(
 
 export function encodeToBytesForDeposit(proof: any) {
   return new AbiCoder().encode(
-    ["tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [proof],
   );
 }
 
 export function encodeToBytesForWithdraw(root: any, proof: any) {
   return new AbiCoder().encode(
-    ["uint256 root", "tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["uint256 root", "tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [root, proof],
   );
 }

@@ -5,12 +5,7 @@ The following circuits are included:
 ## Circuits for fungible tokens
 
 - `anon.circom`, `anon_batch.circom`: fungible tokens with anonymity, no encrypted secrets, no history masking
-- `anon_enc.circom`, `anon_enc_batch.circom`: fungible tokens with anonymity and encrypted secrets, no history masking
 - `anon_nullifier.circom`, `anon_nullifier_batch.circom`: fungible tokens with anonymity, no encrypted secrets, with history masking using nullifiers
-- `anon_nullifier_qurrency.circom`, `anon_nullifier_qurrency_batch.circom`: fungible tokens with anonymity, history masking using nullifiers, and post-quantum encryption using ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism) derived from the CRYSTALS-KYBER algorithm.
-- `anon_enc_nullifier.circom`, `anon_enc_nullifier_batch.circom`: fungible tokens with anonymity and encrypted secrets, with history masking using nullifiers
-- `anon_enc_nullifier_kyc.circom`, `anon_enc_nullifier_kyc_batch.circom`: fungible tokens with anonymity and encrypted secrets, with history masking using nullifiers, and KYC with privacy
-- `anon_enc_nullifier_non_repudiation.circom`, `anon_enc_nullifier_non_repudiation_batch.circom`: fungible tokens with anonymity and encrypted secrets, with history masking using nullifiers, and encrypted secrets for an authority for non-repudiation
 - `check_hashes_value.circom`, `check_hashes_value_batch.circom`: used for verifying deposit calls in a fungible token implementation
 - `check_inputs_outputs_value.circom`, `check_inputs_outputs_value_batch.circom`: used for verifying withdraw calls in a fungible token implementation
 
@@ -29,7 +24,7 @@ The following circuits are included:
 
 ## Install Dependencies
 
-The circuits make use of the `circomlib` library, which must be installed with:
+The circuits make use of the `circomlib` library. It is taken from the `bls12-381` branch of the [kaleido-io/circomlib](https://github.com/kaleido-io/circomlib/tree/bls12-381) fork, which adds the Jubjub curve templates (`JubjubPbk`) and a sparse Merkle tree verifier that is not tied to the BN254 scalar field (`SMTVerifierGeneric`). Install it with:
 
 ```console
 npm i
@@ -79,16 +74,21 @@ The `CIRCUIT_FILE_NAME` and `PTAU_FILE_NAME` referenced below refer to the circu
 You can then compile the circuits:
 
 ```console
-circom circuits/CIRCUIT_FILE_NAME.circom --output ./js/lib --sym --wasm
+circom circuits/CIRCUIT_FILE_NAME.circom --output ./js/lib --sym --wasm --prime bls12381
 ```
 
 This generates the binary representations of the circuit, as a `.wasm` file. Only the top-level circuit, in our case `CIRCUIT_FILE_NAME.circom` needs to be compiled.
 
 ### Generate the proving key
 
-The proving key is used by the prover code to generate the SNARK proof. This is accomplished with `snarkjs`. It supports 3 proving systems: `groth16`, `plonk` and `fflonk`. We use `groth16` as the default for its faster proof generation time and its support by the binary proof generator [rapidsnark](https://github.com/iden3/rapidsnark).
+The proving key is used by the prover code to generate the SNARK proof. This is accomplished with `snarkjs`. It supports 3 proving systems: `groth16`, `plonk` and `fflonk`. We use `groth16` as the default for its faster proof generation time and small proofs.
 
-The result of a trusted setup from a well-coordinated ceremony can be used here. Download one of them from [https://github.com/iden3/snarkjs](https://github.com/iden3/snarkjs?tab=readme-ov-file#7-prepare-phase-2), such as `powersOfTau28_hez_final_15.ptau`.
+All circuits are compiled for the scalar field of the BLS12-381 pairing curve (`circom --prime bls12381`), and the proofs are verified on chain with the [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537) precompiles.
+
+The setup starts from a powers-of-tau (`ptau`) file. There is no public ceremony result for BLS12-381 in the `snarkjs` format, so:
+
+- for testing, `npm run gen` generates the files it needs with the tool in [scripts/testptau](./scripts/testptau), named `powersOfTau_bls12381_<power>.ptau`. **These are insecure by design**: the secrets are derived from a public seed, so anyone can forge proofs for keys built from them.
+- for a deployment, run a ceremony with `snarkjs` (`powersoftau new bls12381`, `contribute`, `beacon`, `prepare phase2`) and use its result instead.
 
 The different `ptau` files represent different levels of complexity with the circuits. In general, you want to use the smallest file that can accommodate the size of your circuit.
 
@@ -97,7 +97,7 @@ The different `ptau` files represent different levels of complexity with the cir
 The first step is compiling the `.circom` files into an R1CS format that will then be used as input to generate the proving keys.
 
 ```console
-circom circuits/CIRCUIT_FILE_NAME.circom --output ~/proving-keys --r1cs
+circom circuits/CIRCUIT_FILE_NAME.circom --output ~/proving-keys --r1cs --prime bls12381
 ```
 
 #### Generating the proving keys for testing purposes
@@ -129,19 +129,7 @@ However, if you have performed the per-circuit set up ceremonies to generate the
 The verifier library in Solidity are also derived from the proving key:
 
 ```console
-snarkjs zkey export solidityverifier ~/proving-keys/CIRCUIT_FILE_NAME.zkey ../solidity/contracts/lib/verifier_CIRCUIT_FILE_NAME.sol
+node scripts/gen-verifier.js ~/proving-keys/CIRCUIT_FILE_NAME-vkey.json Groth16Verifier_CircuitName ../../solidity/contracts/verifiers/verifier_CIRCUIT_FILE_NAME.sol
 ```
 
-### Rename contracts in the verifier solidity libraries
-
-After EACH verifier library is generated, you need to navigate to the solidity file for the verifier and modify the name of the contract, to match the naming convention used by the top-level token contract that references the verifier library. For instance, for the `anon_nullifier` circuit, you will have generated the following file:
-
-```
-/solidity/contracts/lib/verifier_anon_nullifier.sol
-```
-
-The file contains a contract called `Groth16Verifier`. That must be renamed to `Groth16Verifier_AnonEncNullifier` to match its name used by the contract:
-
-```
-/solidity/contracts/zeto_anon_nullifier.sol
-```
+The second argument is the contract name. It must match the name the token contracts reference, which is `Groth16Verifier_` followed by the circuit name in camel case: `Groth16Verifier_AnonNullifierTransfer` for `anon_nullifier_transfer`.

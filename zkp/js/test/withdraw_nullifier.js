@@ -17,13 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
   ZERO_HASH,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 const { Poseidon, newSalt } = require("../index.js");
 
 const SMT_HEIGHT = 64;
@@ -39,14 +39,12 @@ describe("withdraw_nullifier circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/withdraw_nullifier.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/withdraw_nullifier.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     // initialize the local storage for Alice to manage her UTXOs in the Spart Merkle Tree
     const storage1 = new InMemoryDB(str2Bytes(""));

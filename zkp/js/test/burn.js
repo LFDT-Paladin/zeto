@@ -17,7 +17,7 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const { Poseidon, newSalt } = require("../index.js");
 
 const poseidonHash = Poseidon.poseidon4;
@@ -31,12 +31,12 @@ describe("burn circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(join(__dirname, "../../circuits/burn.circom"));
+    circuit = await wasm_tester(join(__dirname, "../../circuits/burn.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
   });
 
   it("should succeed for valid witness", async () => {
@@ -133,6 +133,6 @@ describe("burn circuit tests", () => {
       // console.log(e);
       error = e;
     }
-    expect(error).to.match(/Error in template Burn_94 line: 76/);
+    expect(error).to.match(/Error in template Burn_\d+ line: 75/);
   });
 });

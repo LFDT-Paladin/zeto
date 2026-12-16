@@ -16,7 +16,7 @@
 
 const { expect } = require("chai");
 const { groth16 } = require("snarkjs");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const { Poseidon, newSalt, loadCircuit } = require("../index.js");
 const { loadProvingKeys } = require("./utils.js");
 
@@ -36,7 +36,7 @@ describe("check-nullifiers circuit tests", () => {
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
     sender.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(sender.privKey);
+    senderPrivateKey = formatPrivKey(sender.privKey);
 
     keypair = genKeypair();
     receiver.privKey = keypair.privKey;

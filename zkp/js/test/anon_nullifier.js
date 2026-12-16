@@ -17,13 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
   ZERO_HASH,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 const { Poseidon, newSalt } = require("../index.js");
 
 const SMT_HEIGHT = 64;
@@ -40,14 +40,12 @@ describe("main circuit tests for Zeto fungible tokens with anonymity using nulli
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/anon_nullifier_transfer.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/anon_nullifier_transfer.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     Alice.privKey = keypair.privKey;
     Alice.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(Alice.privKey);
+    senderPrivateKey = formatPrivKey(Alice.privKey);
 
     keypair = genKeypair();
     Bob.privKey = keypair.privKey;
@@ -318,6 +316,6 @@ describe("main circuit tests for Zeto fungible tokens with anonymity using nulli
       err = e;
     }
     // console.log(err);
-    expect(err).to.match(/Error in template CheckSum_163 line: 40/);
+    expect(err).to.match(/Error in template CheckSum_\d+ line: 40/);
   });
 });

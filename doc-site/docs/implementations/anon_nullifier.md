@@ -19,7 +19,7 @@ The statements in the proof include:
 - each value in the output commitments must be a positive number in the range 0 ~ (2\*\*40 - 1)
 - the sum of the nullified values match the sum of output values
 - the hashes in the output match the hash(value, salt, owner public key) formula
-- the sender possesses the private BabyJubjub key, whose public key is part of the pre-image of the input commitment hashes, which match the corresponding nullifiers
+- the sender possesses the private Jubjub key, whose public key is part of the pre-image of the input commitment hashes, which match the corresponding nullifiers
 - the nullifiers represent input commitments that are included in a Sparse Merkle Tree represented by the root hash
 
 [![wiring_anon_nullifier](../images/circuit_wiring_anon_nullifier.jpg)](../images/circuit_wiring_anon_nullifier.jpg)

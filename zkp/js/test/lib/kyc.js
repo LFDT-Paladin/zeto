@@ -17,13 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair, formatPrivKeyForBabyJub } = require("maci-crypto");
+const { genKeypair, formatPrivKey } = require("../../index.js");
 const { Poseidon } = require("../../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
-} = require("@iden3/js-merkletree");
+} = require("../../index.js");
 
 const SMT_HEIGHT = 64;
 const poseidonHash2 = Poseidon.poseidon2;
@@ -37,14 +37,12 @@ describe("kyc circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../circuits/kyc.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../circuits/kyc.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
     sender.pubKey = keypair.pubKey;
-    senderPrivateKey = formatPrivKeyForBabyJub(sender.privKey);
+    senderPrivateKey = formatPrivKey(sender.privKey);
 
     keypair = genKeypair();
     receiver.privKey = keypair.privKey;

@@ -21,10 +21,9 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/LFDT-Paladin/smt/pkg/crypto"
 	"github.com/LFDT-Paladin/zeto/go-sdk/integration-test/common"
-	"github.com/iden3/go-iden3-crypto/poseidon"
-	"github.com/iden3/go-rapidsnark/prover"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/prover"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -54,7 +53,7 @@ func (s *E2ETestSuite) TestZeto_anon_nullifier_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), witnessBin)
 
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	elapsedTime := time.Since(startTime)
 	fmt.Printf("Proving time: %s\n", elapsedTime)
 	assert.NoError(s.T(), err)
@@ -97,7 +96,7 @@ func (s *E2ETestSuite) TestZeto_anon_nullifier_batch_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), witnessBin)
 
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	elapsedTime := time.Since(startTime)
 	fmt.Printf("Proving time: %s\n", elapsedTime)
 	assert.NoError(s.T(), err)
@@ -120,7 +119,7 @@ func (s *E2ETestSuite) TestZeto_anon_nullifier_burn_SuccessfulProving() {
 	outputSalts := make([]*big.Int, 0, 1)
 	for _, value := range outputValues {
 		salt := crypto.NewSalt()
-		commitment, _ := poseidon.Hash([]*big.Int{value, salt, s.sender.PublicKey.X, s.sender.PublicKey.Y})
+		commitment, _ := crypto.Poseidon(value, salt, s.sender.PublicKey.X, s.sender.PublicKey.Y)
 		outputCommitments = append(outputCommitments, commitment)
 		outputSalts = append(outputSalts, salt)
 	}
@@ -144,7 +143,7 @@ func (s *E2ETestSuite) TestZeto_anon_nullifier_burn_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), witnessBin)
 
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	elapsedTime := time.Since(startTime)
 	fmt.Printf("Proving time: %s\n", elapsedTime)
 	assert.NoError(s.T(), err)

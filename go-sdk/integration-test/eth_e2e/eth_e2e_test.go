@@ -103,8 +103,6 @@ func (s *EthE2ETestSuite) SetupSuite() {
 	switch s.zetoContractName {
 	case "Zeto_Anon":
 		artifactPath = filepath.Join("..", "..", "..", "solidity", "artifacts", "contracts", "zeto_anon.sol", "Zeto_Anon.json")
-	case "Zeto_AnonNullifierQurrency":
-		artifactPath = filepath.Join("..", "..", "..", "solidity", "artifacts", "contracts", "zeto_anon_nullifier_qurrency.sol", "Zeto_AnonNullifierQurrency.json")
 	case "Zeto_AnonNullifier":
 		artifactPath = filepath.Join("..", "..", "..", "solidity", "artifacts", "contracts", "zeto_anon_nullifier.sol", "Zeto_AnonNullifier.json")
 	default:
@@ -139,7 +137,7 @@ func (s *EthE2ETestSuite) TearDownSuite() {
 }
 
 func (s *EthE2ETestSuite) setupTokensAndSignals() {
-	// generate test key pairs for the BJJ keys
+	// generate test key pairs for the UTXO owner keys
 	sender := testutils.NewKeypair()
 	receiver := testutils.NewKeypair()
 	s.sender = sender

@@ -15,11 +15,13 @@
 // limitations under the License.
 pragma solidity ^0.8.27;
 
+/// @dev Verifies a Groth16 proof over the BLS12-381 pairing curve. The proof
+///      points use the encoding described on {Commonlib.Proof}.
 interface IGroth16Verifier {
     function verify(
-        uint[2] calldata _pA,
-        uint[2][2] calldata _pB,
-        uint[2] calldata _pC,
-        uint[] calldata _pubSignals
+        uint256[4] calldata _pA,
+        uint256[8] calldata _pB,
+        uint256[4] calldata _pC,
+        uint256[] calldata _pubSignals
     ) external view returns (bool);
 }

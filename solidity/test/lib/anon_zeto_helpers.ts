@@ -9,7 +9,7 @@
 import { AbiCoder, BigNumberish } from "ethers";
 import { encodeProof } from "zeto-js";
 import { groth16 } from "snarkjs";
-import { formatPrivKeyForBabyJub, stringifyBigInts } from "maci-crypto";
+import { formatPrivKey, stringifyBigInts } from "zeto-js";
 import { User, UTXO, logger, ZERO_UTXO } from "./utils";
 
 const ZERO_PUBKEY = [0n, 0n];
@@ -33,10 +33,10 @@ export async function prepareProof(
   const outputValues = outputs.map((output) => BigInt(output.value || 0n));
   const outputSalts = outputs.map((o) => o.salt || 0n);
   const outputOwnerPublicKeys: BigNumberish[][] = owners.map(
-    (owner) => owner.babyJubPublicKey || ZERO_PUBKEY,
+    (owner) => owner.publicKey || ZERO_PUBKEY,
   ) as BigNumberish[][];
   const otherInputs = stringifyBigInts({
-    inputOwnerPrivateKey: formatPrivKeyForBabyJub(signer.babyJubPrivateKey),
+    inputOwnerPrivateKey: formatPrivKey(signer.privateKey),
   });
 
   const startWitnessCalculation = Date.now();
@@ -70,7 +70,7 @@ export async function prepareProof(
 
 export function encodeToBytes(proof: any) {
   return new AbiCoder().encode(
-    ["tuple(uint256[2] pA, uint256[2][2] pB, uint256[2] pC)"],
+    ["tuple(uint256[4] pA, uint256[8] pB, uint256[4] pC)"],
     [proof],
   );
 }

@@ -15,7 +15,9 @@
 // limitations under the License.
 pragma circom 2.2.2;
 
-include "../node_modules/circomlib/circuits/smt/smtverifier.circom";
+include "../node_modules/circomlib/circuits/smt/smtkeybits_bls12381.circom";
+include "../node_modules/circomlib/circuits/smt/smtverifiergeneric.circom";
+include "../node_modules/circomlib/circuits/smt/smthash_poseidon_bls12381.circom";
 
 // CheckSMTProof is a general purpose circuit that checks the membership
 // inclusion proof of a set of hashes in a Sparse Merkle Tree
@@ -35,6 +37,6 @@ template CheckSMTProof(nInputs, nSMTLevels) {
     // The old values are only used in exclusion proofs. 
     // As such they are always 0 for inclusion proofs.
     // TODO: update when exclusion proofs are supported
-    SMTVerifier(nSMTLevels)(enabled <== enabled[i], root <== root, siblings <== siblings, key <== leafNodeIndexes[i], value <== leafNodeValues[i], fnc <== 0 /* 0: inclusion proof, 1: exclusion proof */, oldKey <== 0, oldValue <== 0, isOld0 <== 0);
+    SMTVerifierGeneric(nSMTLevels)(enabled <== enabled[i], root <== root, siblings <== siblings, key <== leafNodeIndexes[i], value <== leafNodeValues[i], fnc <== 0 /* 0: inclusion proof, 1: exclusion proof */, oldKey <== 0, oldValue <== 0, isOld0 <== 0);
   }
 }

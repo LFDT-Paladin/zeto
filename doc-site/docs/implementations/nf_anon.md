@@ -11,4 +11,4 @@ For non-fungible tokens, the main concern with the transaction validity check is
 The statements in the proof include:
 
 - the output UTXO hashes are based on the same id, uri as the input UTXO hashes
-- the sender possesses the private BabyJubjub key, whose public key is part of the pre-image of the input commitment hashes
+- the sender possesses the private Jubjub key, whose public key is part of the pre-image of the input commitment hashes

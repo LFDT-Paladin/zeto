@@ -26,7 +26,7 @@ import { expect } from "chai";
 import * as chai from "chai";
 chai.config.truncateThreshold = 0; // disable truncating
 import { loadCircuit, Poseidon } from "zeto-js";
-import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
+import { Merkletree, InMemoryDB, str2Bytes } from "zeto-js";
 import {
   UTXO,
   User,
@@ -243,8 +243,8 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
         const hash = Poseidon.poseidon4([
           BigInt(receivedValue),
           receivedSalt,
-          outputOwners[i].babyJubPublicKey[0],
-          outputOwners[i].babyJubPublicKey[1],
+          outputOwners[i].publicKey[0],
+          outputOwners[i].publicKey[1],
         ]);
         expect(incomingUTXOs[i]).to.equal(hash);
         await smtAlice.add(incomingUTXOs[i], incomingUTXOs[i]);

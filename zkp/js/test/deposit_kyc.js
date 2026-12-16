@@ -17,13 +17,13 @@
 const { expect } = require("chai");
 const { join } = require("path");
 const { wasm: wasm_tester } = require("circom_tester");
-const { genKeypair } = require("maci-crypto");
+const { genKeypair } = require("../index.js");
 const { Poseidon, newSalt } = require("../index.js");
 const {
   Merkletree,
   InMemoryDB,
   str2Bytes,
-} = require("@iden3/js-merkletree");
+} = require("../index.js");
 
 const MAX_VALUE = 2n ** 100n - 1n;
 const poseidonHash = Poseidon.poseidon4;
@@ -36,9 +36,7 @@ describe("deposit_kyc circuit tests", () => {
   before(async function () {
     this.timeout(60000);
 
-    circuit = await wasm_tester(
-      join(__dirname, "../../circuits/deposit_kyc.circom"),
-    );
+    circuit = await wasm_tester(join(__dirname, "../../circuits/deposit_kyc.circom"), { prime: "bls12381" });
 
     let keypair = genKeypair();
     sender.privKey = keypair.privKey;
@@ -162,13 +160,13 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckHashes_237 line: 45/); // hash check failed
-    expect(error).to.match(/Error in template Deposit_238 line: 37/); // hash check failed
+    expect(error).to.match(/Error in template CheckHashes_\d+ line: 45/); // hash check failed
+    expect(error).to.match(/Error in template Deposit_\d+ line: 37/); // hash check failed
   });
 
   it("should fail to generate a witness because of negative values in output commitments", async () => {
     // in the finite field used in the Poseidion hash implementation, -100n is equivalent to
-    // 21888242871839275222246405745257275088548364400416034343698204186575808495517n
+    // 52435875175126190479447740508185965837690552500527637822603658699938581184413n
     const outputValues = [-100, 200];
 
     // create the output UTXO
@@ -205,15 +203,15 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckPositive_163 line: 36/); // positive range check failed
+    expect(error).to.match(/Error in template CheckPositive_\d+ line: 35/); // positive range check failed
   });
 
   it("should fail to generate a witness because of using the inverse of a negative value in output commitments", async () => {
     // in the finite field used in the Poseidion hash implementation, -100n is equivalent to
-    // 21888242871839275222246405745257275088548364400416034343698204186575808495517n. This number
+    // 52435875175126190479447740508185965837690552500527637822603658699938581184413n. This number
     // is considered negative by the circuit, because we allow the range of 0 to (2**40 - 1)
     const outputValues = [
-      21888242871839275222246405745257275088548364400416034343698204186575808495518n,
+      52435875175126190479447740508185965837690552500527637822603658699938581184414n,
       100,
     ];
 
@@ -251,7 +249,7 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckPositive_163 line: 36/); // positive range check failed
+    expect(error).to.match(/Error in template CheckPositive_\d+ line: 35/); // positive range check failed
   });
 
   it("should fail to generate a witness because a larger than MAX_VALUE is used in output", async () => {
@@ -291,6 +289,6 @@ describe("deposit_kyc circuit tests", () => {
       error = e;
     }
     // console.log(error);
-    expect(error).to.match(/Error in template CheckPositive_163 line: 36/); // positive range check failed
+    expect(error).to.match(/Error in template CheckPositive_\d+ line: 35/); // positive range check failed
   });
 });

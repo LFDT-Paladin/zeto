@@ -105,12 +105,8 @@ nav:
       - Fungible:
           - Zeto_Anon: implementations/anon.md
           - Zeto_AnonNullifier: implementations/anon_nullifier.md
-          - Zeto_AnonNullifierQurrency: implementations/anon_nullifier_qurrency.md
-          - Zeto_AnonEnc: implementations/anon_enc.md
+          - Zeto_AnonNullifierQurrency (separate repo): implementations/anon_nullifier_qurrency.md
           - Zeto_AnonNullifierKyc: implementations/anon_nullifier_kyc.md
-          - Zeto_AnonEncNullifier: implementations/anon_enc_nullifier.md
-          - Zeto_AnonEncNullifierKyc: implementations/anon_enc_nullifier_kyc.md
-          - Zeto_AnonEncNullifierNonRepudiation: implementations/anon_enc_nullifier_non_repudiation.md
       - Non-Fungible:
           - Zeto_NfAnon: implementations/nf_anon.md
           - Zeto_NfAnonNullifier: implementations/nf_anon_nullifier.md
@@ -119,6 +115,7 @@ nav:
       - ERC20 tokens integration: advanced/erc20-tokens-integration.md
       - Privacy in DeFi Activities: advanced/shield-unshield.md
       - Locks for multi-step trade flows: advanced/locks.md
+      - Cryptography stack: advanced/cryptography-stack.md
   - FAQs: faqs.md
   - Glossary: glossary.md
   - Contributing:

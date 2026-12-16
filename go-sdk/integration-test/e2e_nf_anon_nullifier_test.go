@@ -21,14 +21,13 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/LFDT-Paladin/smt/pkg/crypto"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/node"
 	"github.com/LFDT-Paladin/smt/pkg/sparse-merkle-tree/smt"
 	"github.com/LFDT-Paladin/smt/pkg/utxo"
 	"github.com/LFDT-Paladin/zeto/go-sdk/integration-test/common"
 	"github.com/LFDT-Paladin/zeto/go-sdk/internal/testutils"
-	"github.com/iden3/go-iden3-crypto/poseidon"
-	"github.com/iden3/go-rapidsnark/prover"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/crypto"
+	"github.com/LFDT-Paladin/zeto/go-sdk/pkg/prover"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -47,16 +46,16 @@ func (s *E2ETestSuite) TestZeto_nf_anon_nullifier_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 
 	salt1 := crypto.NewSalt()
-	input1, err := poseidon.Hash([]*big.Int{tokenId, tokenUri, salt1, sender.PublicKey.X, sender.PublicKey.Y})
+	input1, err := crypto.Poseidon(tokenId, tokenUri, salt1, sender.PublicKey.X, sender.PublicKey.Y)
 	assert.NoError(s.T(), err)
 
-	nullifier1, _ := poseidon.Hash([]*big.Int{tokenId, tokenUri, salt1, sender.PrivateKeyBigInt})
+	nullifier1, _ := crypto.Poseidon(tokenId, tokenUri, salt1, sender.PrivateKeyBigInt)
 
-	hasher := utxo.NewPoseidonHasher()
+	hasher := common.NewPoseidonHasher()
 	ctx := s.T().Context()
 	mt, err := smt.NewMerkleTree(ctx, s.db, common.MAX_HEIGHT)
 	assert.NoError(s.T(), err)
-	utxo1 := node.NewNonFungible(tokenId, uriString, sender.PublicKey, salt1, hasher)
+	utxo1 := common.NewNonFungible(tokenId, uriString, sender.PublicKey, salt1, hasher)
 	n1, err := node.NewLeafNode(utxo1, nil)
 	assert.NoError(s.T(), err)
 	err = mt.AddLeaf(ctx, n1)
@@ -71,7 +70,7 @@ func (s *E2ETestSuite) TestZeto_nf_anon_nullifier_SuccessfulProving() {
 	}
 
 	salt3 := crypto.NewSalt()
-	output1, err := poseidon.Hash([]*big.Int{tokenId, tokenUri, salt3, receiver.PublicKey.X, receiver.PublicKey.Y})
+	output1, err := crypto.Poseidon(tokenId, tokenUri, salt3, receiver.PublicKey.X, receiver.PublicKey.Y)
 	assert.NoError(s.T(), err)
 
 	witnessInputs := map[string]interface{}{
@@ -102,7 +101,7 @@ func (s *E2ETestSuite) TestZeto_nf_anon_nullifier_SuccessfulProving() {
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), witnessBin)
 
-	proof, err := prover.Groth16Prover(provingKey, witnessBin)
+	proof, err := prover.Prove(provingKey, witnessBin)
 	elapsedTime := time.Since(startTime)
 	fmt.Printf("Proving time: %s\n", elapsedTime)
 	assert.NoError(s.T(), err)
