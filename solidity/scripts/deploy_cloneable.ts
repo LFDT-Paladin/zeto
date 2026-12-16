@@ -1,5 +1,5 @@
-import { ethers, ignition } from "hardhat";
-import { Logger, ILogObj } from "tslog";
+import { network } from "hardhat";
+import { Logger, type ILogObj } from "tslog";
 const logLevel = process.env.LOG_LEVEL || "3";
 export const logger: Logger<ILogObj> = new Logger({
   name: "deploy_cloneable",
@@ -9,9 +9,11 @@ export const logger: Logger<ILogObj> = new Logger({
 import erc20Module from "../ignition/modules/erc20";
 import { getLinkedContractFactory, deploy } from "./lib/common";
 
+const { ethers, ignition } = await network.getOrCreate();
+
 export async function deployFungible(tokenName: string) {
   const { erc20 } = await ignition.deploy(erc20Module);
-  const verifiersDeployer = require(`./tokens/${tokenName}`);
+  const verifiersDeployer = await import(`./tokens/${tokenName}.ts`);
   const { deployer, args, libraries } =
     await verifiersDeployer.deployDependencies();
 
@@ -39,7 +41,7 @@ export async function deployFungible(tokenName: string) {
 
 export async function deployNonFungible(tokenName: string) {
   const [deployer] = await ethers.getSigners();
-  const verifiersDeployer = require(`./tokens/${tokenName}`);
+  const verifiersDeployer = await import(`./tokens/${tokenName}.ts`);
   const { args, libraries } = await verifiersDeployer.deployDependencies();
 
   let zetoFactory;

@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   AbiCoder,
   ZeroAddress,
 } from "ethers";
@@ -38,8 +38,8 @@ import {
   stringifyBigInts,
 } from "maci-crypto";
 import {
-  User,
-  UTXO,
+  type User,
+  type UTXO,
   newUser,
   newUTXO,
   doMint,
@@ -56,6 +56,8 @@ import {
   calculateCancelHash,
 } from "./utils";
 import { deployZeto } from "./lib/deploy";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 const poseidonHash = Poseidon.poseidon4;
 
 describe("Zeto based fungible token with anonymity and encryption", function () {
@@ -80,7 +82,7 @@ describe("Zeto based fungible token with anonymity and encryption", function () 
     if (process.env.SKIP_ANON_ENC_TESTS === "true") {
       this.skip();
     }
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -330,7 +332,7 @@ describe("Zeto based fungible token with anonymity and encryption", function () 
     // the following failure cases rely on the hardhat network
     // to return the details of the errors. This is not possible
     // on non-hardhat networks
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
@@ -814,7 +816,7 @@ describe("Zeto based fungible token with anonymity and encryption", function () 
       });
 
       it("spendLock() with a different payload reverts with InvalidUnlockHash", async function () {
-        if (network.name !== "hardhat") {
+        if (networkConfig.type !== "edr-simulated") {
           this.skip();
         }
         const wrongOut1 = newUTXO(20, Alice);
@@ -852,7 +854,7 @@ describe("Zeto based fungible token with anonymity and encryption", function () 
 
     describe("negative cases for the lock lifecycle", function () {
       // These tests rely on hardhat-style revert decoding.
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -1314,7 +1316,4 @@ async function prepareProofModule(
   };
 }
 
-module.exports = {
-  prepareProof: prepareProofModule,
-  encodeToBytes,
-};
+export { prepareProofModule as prepareProof, encodeToBytes };

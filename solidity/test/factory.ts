@@ -14,18 +14,20 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
-import { Signer } from "ethers";
+import { network } from "hardhat";
+import { type Signer } from "ethers";
 import { expect } from "chai";
 import { getLinkedContractFactory } from "../scripts/lib/common";
 import { withZetoLockableLib } from "../scripts/lib/zeto_libraries";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 
 describe("(factory) Zeto based fungible token with anonymity without encryption or nullifier", function () {
   let deployer: Signer;
   let nonOwner: Signer;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }

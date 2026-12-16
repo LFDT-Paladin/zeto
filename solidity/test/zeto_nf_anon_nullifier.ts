@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   AbiCoder,
   ZeroAddress,
 } from "ethers";
@@ -28,8 +28,8 @@ import { groth16 } from "snarkjs";
 import { formatPrivKeyForBabyJub, stringifyBigInts } from "maci-crypto";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newAssetUTXO,
   newAssetNullifier,
@@ -43,6 +43,8 @@ import {
   calculateCancelHash,
 } from "./utils";
 import { deployZeto } from "./lib/deploy";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 describe("Zeto based non-fungible token with anonymity using nullifiers without encryption", function () {
   let deployer: Signer;
   let Alice: User;
@@ -63,7 +65,7 @@ describe("Zeto based non-fungible token with anonymity using nullifiers without 
   let smtBob: Merkletree;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       this.timeout(120000);
     }
     let [d, a, b, c] = await ethers.getSigners();
@@ -178,7 +180,7 @@ describe("Zeto based non-fungible token with anonymity using nullifiers without 
   }).timeout(600000);
 
   describe("failure cases", function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
@@ -738,7 +740,7 @@ describe("Zeto based non-fungible token with anonymity using nullifiers without 
       });
 
       it("spendLock() with a different payload reverts with InvalidUnlockHash", async function () {
-        if (network.name !== "hardhat") {
+        if (networkConfig.type !== "edr-simulated") {
           this.skip();
         }
         const wrongOut = newAssetUTXO(tokenId, uri, Alice);
@@ -785,7 +787,7 @@ describe("Zeto based non-fungible token with anonymity using nullifiers without 
       // whose root the contract has never seen, surfacing as
       // {UTXORootNotFound}. This is the nullifier-flavour analogue of
       // the {AlreadyLocked} guard in the non-nullifier path.
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -833,7 +835,7 @@ describe("Zeto based non-fungible token with anonymity using nullifiers without 
     });
 
     describe("negative cases for the lock lifecycle", function () {
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 

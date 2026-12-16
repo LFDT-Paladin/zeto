@@ -14,9 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, ignition } from "hardhat";
+import { network } from "hardhat";
 import zetoModule from "../../ignition/modules/zeto_nf_anon_nullifier";
 import { withZetoLockableLib, smtLibraries } from "../lib/zeto_libraries";
+
+const { ethers, ignition } = await network.getOrCreate();
 
 export async function deployDependencies() {
   const [deployer] = await ethers.getSigners();

@@ -14,8 +14,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { artifacts, ethers } from "hardhat";
+import { artifacts, network } from "hardhat";
 import fungibilities from "../tokens.json";
+
+const { ethers } = await network.getOrCreate();
 
 export async function getLinkedContractFactory(
   contractName: string,

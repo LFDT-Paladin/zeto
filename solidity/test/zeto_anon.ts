@@ -14,11 +14,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network, upgrades } from "hardhat";
+import hre, { network } from "hardhat";
+import { upgrades as hardhatUpgrades } from "@openzeppelin/hardhat-upgrades";
 import {
-  Signer,
-  BigNumberish,
-  AddressLike,
+  type Signer,
+  type BigNumberish,
+  type AddressLike,
   ZeroAddress,
   AbiCoder,
   ContractTransactionReceipt,
@@ -26,8 +27,8 @@ import {
 import { expect } from "chai";
 import { loadCircuit, Poseidon } from "zeto-js";
 import {
-  User,
-  UTXO,
+  type User,
+  type UTXO,
   newUser,
   newUTXO,
   doMint,
@@ -45,9 +46,13 @@ import {
   calculateSpendHash,
   calculateCancelHash,
 } from "./utils";
-import { Zeto_Anon, Zeto_AnonBurnable } from "../typechain-types";
+import { type Zeto_Anon, type Zeto_AnonBurnable } from "../typechain-types";
 import { deployZeto } from "./lib/deploy";
 import { prepareProof, encodeToBytes } from "./lib/anon_zeto_helpers";
+
+const connection = await network.getOrCreate();
+const { ethers, networkConfig } = connection;
+const upgrades = await hardhatUpgrades(hre, connection);
 
 const ZERO_PUBKEY = [0n, 0n];
 const poseidonHash = Poseidon.poseidon4;
@@ -73,7 +78,7 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
     if (process.env.SKIP_ANON_TESTS === "true") {
       this.skip();
     }
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -445,7 +450,7 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
     // the following failure cases rely on the hardhat network
     // to return the details of the errors. This is not possible
     // on non-hardhat networks
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
@@ -901,7 +906,7 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
       });
 
       it("spendLock() with a different payload reverts with InvalidUnlockHash", async function () {
-        if (network.name !== "hardhat") {
+        if (networkConfig.type !== "edr-simulated") {
           this.skip();
         }
         const wrongOut1 = newUTXO(20, Alice);
@@ -941,7 +946,7 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
 
     describe("negative cases for the lock lifecycle", function () {
       // These tests rely on hardhat-style revert decoding.
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -1330,7 +1335,7 @@ describe("Zeto based fungible token with anonymity without encryption or nullifi
   });
 });
 
-module.exports = {
+export {
   prepareProof,
   encodeToBytes,
 };

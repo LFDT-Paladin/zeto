@@ -16,7 +16,7 @@
 
 import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
 import { poseidonContract } from "circomlibjs";
-import { Artifact } from "hardhat/types";
+import type { Artifact } from "hardhat/types";
 
 export const SmtLibModule = buildModule("SmtLib", (m) => {
   const poseidon2 = m.library("Poseidon2", PoseidonArtifact(2));
@@ -82,7 +82,7 @@ function PoseidonArtifact(param: number): Artifact {
   const abi = poseidonContract.generateABI(param);
   const bytecode = poseidonContract.createCode(param);
   const artifact: Artifact = {
-    _format: "hh-sol-artifact-1",
+    _format: "hh3-artifact-1",
     contractName: `Poseidon${param}`,
     sourceName: "",
     abi: abi,

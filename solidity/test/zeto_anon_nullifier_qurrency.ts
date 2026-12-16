@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   AbiCoder,
 } from "ethers";
 import crypto from "crypto";
@@ -38,8 +38,8 @@ import testKeyPair from "zeto-js/lib/testKeypair.js";
 import { groth16 } from "snarkjs";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   newNullifier,
@@ -55,6 +55,8 @@ import {
   encodeToBytesForWithdraw,
 } from "./utils";
 import { deployZeto } from "./lib/deploy";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 
 describe(
   "Zeto based fungible token with anonymity using nullifiers with Kyber encryption for auditability",
@@ -79,7 +81,7 @@ describe(
   let smtBob: Merkletree;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -805,7 +807,7 @@ function encodeToBytes(
   );
 }
 
-module.exports = {
+export {
   prepareProof,
 };
 

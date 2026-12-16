@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   AbiCoder,
 } from "ethers";
 import { expect } from "chai";
@@ -26,8 +26,8 @@ import { loadCircuit, Poseidon, encodeProof, kycHash } from "zeto-js";
 import { groth16 } from "snarkjs";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   newNullifier,
@@ -48,6 +48,8 @@ import {
 } from "./utils";
 import { deployZeto } from "./lib/deploy";
 import smt from "../ignition/modules/test/smt";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 
 if (!process.env.CIRCUITS_ROOT) {
   process.env.CIRCUITS_ROOT = "/Users/jimzhang/Documents/zkp/circuits/";
@@ -147,7 +149,7 @@ describe(
   let smtUnregistered: Merkletree;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -1234,7 +1236,7 @@ describe(
     // Negative cases for the lock lifecycle. These rely on hardhat's revert
     // decoding for custom errors and so are gated by the network name.
     describe("negative cases for the lock lifecycle", function () {
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -1422,7 +1424,7 @@ describe(
     // the following failure cases rely on the hardhat network
     // to return the details of the errors. This is not possible
     // on non-hardhat networks
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
