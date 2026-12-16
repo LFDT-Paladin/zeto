@@ -45,13 +45,13 @@ jobs:
 
       - name: Setup temp dir for the artifacts
         run: |
-          mkdir -p ${{ runner.temp }}/zeto-artifacts
+          mkdir -p ${{ runner.temp }}/zeto-artifacts ${{ runner.temp }}/ptaus
 
       - name: Build circuits
         env:
           CIRCUITS_ROOT: ${{ runner.temp }}/zeto-artifacts
           PROVING_KEYS_ROOT: ${{ runner.temp }}/zeto-artifacts
-          PTAU_DOWNLOAD_PATH: ${{ runner.temp }}/zeto-artifacts
+          PTAU_DOWNLOAD_PATH: ${{ runner.temp }}/ptaus
         working-directory: zeto/zkp/circuits
         run: |
           npm install
