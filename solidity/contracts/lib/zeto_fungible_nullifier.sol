@@ -20,7 +20,7 @@ import {IZeto, MAX_SMT_DEPTH} from "./interfaces/IZeto.sol";
 import {IZetoInitializable} from "./interfaces/IZetoInitializable.sol";
 import {ZetoFungible} from "./zeto_fungible.sol";
 import {IZetoStorage} from "./interfaces/IZetoStorage.sol";
-import {NullifierStorage} from "./storage/nullifier.sol";
+import {NullifierStorageDeployer} from "./storage/nullifier_storage_deployer.sol";
 
 /// @title A sample base implementation of a Zeto based token contract with nullifiers
 /// @author Kaleido, Inc.
@@ -32,7 +32,7 @@ abstract contract ZetoFungibleNullifier is ZetoFungible {
         address initialOwner,
         IZetoInitializable.VerifiersInfo calldata verifiers
     ) internal onlyInitializing {
-        IZetoStorage storage_ = new NullifierStorage();
+        IZetoStorage storage_ = NullifierStorageDeployer.deploy();
         __ZetoFungible_init(name_, symbol_, initialOwner, verifiers, storage_);
     }
 
@@ -41,7 +41,12 @@ abstract contract ZetoFungibleNullifier is ZetoFungible {
         uint256[] memory nullifiers,
         uint256 output,
         bytes memory proof
-    ) internal override returns (uint256[] memory, Commonlib.Proof memory) {
+    )
+        internal
+        virtual
+        override
+        returns (uint256[] memory, Commonlib.Proof memory)
+    {
         // Decode the proof to extract root and proof structure. Root
         // validation is performed here (rather than in a separate
         // pre-decode hop in {validateTransactionProposal}, see L-4) so the

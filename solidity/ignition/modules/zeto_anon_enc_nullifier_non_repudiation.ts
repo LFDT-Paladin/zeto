@@ -16,7 +16,7 @@
 
 import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
 import {
-  SmtLibModule,
+  NullifierStorageDeployerModule,
   DepositVerifierModule,
   WithdrawNullifierVerifierModule,
   BatchWithdrawNullifierVerifierModule,
@@ -47,7 +47,9 @@ const BatchVerifierModule = buildModule(
 
 export default buildModule("Zeto_AnonEncNullifierNonRepudiation", (m) => {
   const { zetoLockableLib } = m.useModule(ZetoLockableLibModule);
-  const { smtLib, poseidon2, poseidon3 } = m.useModule(SmtLibModule);
+  const { nullifierStorageDeployer } = m.useModule(
+    NullifierStorageDeployerModule,
+  );
   const { verifier } = m.useModule(VerifierModule);
   const { verifier: batchVerifier } = m.useModule(BatchVerifierModule);
   const { verifier: depositVerifier } = m.useModule(DepositVerifierModule);
@@ -63,9 +65,7 @@ export default buildModule("Zeto_AnonEncNullifierNonRepudiation", (m) => {
     verifier,
     batchVerifier,
     batchWithdrawVerifier,
-    smtLib,
-    poseidon2,
-    poseidon3,
+    nullifierStorageDeployer,
     zetoLockableLib,
   };
 });

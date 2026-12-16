@@ -16,7 +16,10 @@
 
 import { ethers, ignition } from "hardhat";
 import zetoModule from "../../ignition/modules/zeto_anon_nullifier_qurrency";
-import { withZetoLockableLib, smtLibraries } from "../lib/zeto_libraries";
+import {
+  withZetoLockableLib,
+  withNullifierStorageDeployer,
+} from "../lib/zeto_libraries";
 
 export async function deployDependencies() {
   const [deployer] = await ethers.getSigners();
@@ -29,11 +32,7 @@ export async function deployDependencies() {
     batchVerifier,
     // batchLockVerifier,
     batchWithdrawVerifier,
-    smtLib,
-    poseidon2,
-    poseidon3,
-    poseidon5,
-    poseidon6,
+    nullifierStorageDeployer,
     zetoLockableLib,
   } = await ignition.deploy(zetoModule);
   return {
@@ -56,7 +55,7 @@ export async function deployDependencies() {
     ],
     libraries: withZetoLockableLib(
       zetoLockableLib,
-      smtLibraries({ smtLib, poseidon2, poseidon3, poseidon5, poseidon6 }),
+      withNullifierStorageDeployer(nullifierStorageDeployer),
     ),
   };
 }
