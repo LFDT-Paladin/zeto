@@ -1,6 +1,14 @@
-import { ethers, ignition, network } from "hardhat";
-import { Signer, encodeBytes32String, ZeroHash, lock, Contract } from "ethers";
+import { network } from "hardhat";
+import {
+  type Signer,
+  encodeBytes32String,
+  ZeroHash,
+  lock,
+  Contract,
+} from "ethers";
 import smtModule from "../../ignition/modules/test/smt";
+
+const { ethers, ignition } = await network.getOrCreate();
 
 describe("smt tests", function () {
   let deployer: Signer;

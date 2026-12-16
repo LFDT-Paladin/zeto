@@ -1,10 +1,15 @@
-import { ethers, ignition, upgrades } from "hardhat";
-import { Logger, ILogObj } from "tslog";
+import hre, { network } from "hardhat";
+import { upgrades as hardhatUpgrades } from "@openzeppelin/hardhat-upgrades";
+import { Logger, type ILogObj } from "tslog";
 const logLevel = process.env.LOG_LEVEL || "3";
 export const logger: Logger<ILogObj> = new Logger({ name: "deploy_upgradeable", minLevel: parseInt(logLevel) });
 
 import erc20Module from "../ignition/modules/erc20";
 import { getLinkedContractFactory, deploy } from "./lib/common";
+
+const connection = await network.getOrCreate();
+const { ethers, ignition } = connection;
+const upgrades = await hardhatUpgrades(hre, connection);
 
 export async function deployFungible(tokenName: string, erc20Address?: string) {
   let erc20: any;
@@ -18,7 +23,7 @@ export async function deployFungible(tokenName: string, erc20Address?: string) {
     }
     logger.debug(`Using existing ERC20 contract at: ${erc20.target}`);
   }
-  const verifiersDeployer = require(`./tokens/${tokenName}`);
+  const verifiersDeployer = await import(`./tokens/${tokenName}.ts`);
   const { deployer, args, libraries } =
     await verifiersDeployer.deployDependencies();
 
@@ -49,7 +54,7 @@ export async function deployFungible(tokenName: string, erc20Address?: string) {
 }
 
 export async function deployNonFungible(tokenName: string) {
-  const verifiersDeployer = require(`./tokens/${tokenName}`);
+  const verifiersDeployer = await import(`./tokens/${tokenName}.ts`);
   const { deployer, args, libraries } =
     await verifiersDeployer.deployDependencies();
 

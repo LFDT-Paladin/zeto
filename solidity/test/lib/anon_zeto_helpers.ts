@@ -6,11 +6,11 @@
 // {Zeto_Anon}). Kept separate from `zeto_anon.ts` so escrow and other suites
 // can import these without registering the full Zeto_Anon Hardhat test module.
 
-import { AbiCoder, BigNumberish } from "ethers";
+import { AbiCoder, type BigNumberish } from "ethers";
 import { encodeProof } from "zeto-js";
 import { groth16 } from "snarkjs";
 import { formatPrivKeyForBabyJub, stringifyBigInts } from "maci-crypto";
-import { User, UTXO, logger, ZERO_UTXO } from "./utils";
+import { type User, type UTXO, logger, ZERO_UTXO } from "./utils";
 
 const ZERO_PUBKEY = [0n, 0n];
 

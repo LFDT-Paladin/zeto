@@ -14,8 +14,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, ignition, network } from "hardhat";
-import { BigNumberish, ContractTransactionReceipt } from "ethers";
+import { network } from "hardhat";
+import { type BigNumberish, ContractTransactionReceipt } from "ethers";
 import crypto from "crypto";
 import { groth16 } from "snarkjs";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
@@ -26,8 +26,10 @@ import {
   bytesToBits,
 } from "zeto-js";
 import qurrencyModule from "../../ignition/modules/test/qurrency";
-import { User, newUser, newUTXO, newNullifier } from "../lib/utils";
+import { type User, newUser, newUTXO, newNullifier } from "../lib/utils";
 import { loadProvingKeys } from "../utils";
+
+const { ethers, ignition, networkConfig } = await network.getOrCreate();
 
 describe("Test Qurrency verifier", function () {
   let qurrency: any;
@@ -38,7 +40,7 @@ describe("Test Qurrency verifier", function () {
   let circuit: any, provingKey: any;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }

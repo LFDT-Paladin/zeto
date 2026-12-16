@@ -10,7 +10,7 @@ GOGC=30
 .DELETE_ON_ERROR:
 
 all: test go-mod-tidy
-test: deps lint
+test: lint
 		$(VGO) test -v ./internal/... -cover -coverprofile=coverage.txt -covermode=atomic -timeout=30s ${TEST_ARGS}
 coverage.html:
 		$(VGO) tool cover -html=coverage.txt

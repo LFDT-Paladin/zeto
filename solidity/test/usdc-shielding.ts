@@ -14,10 +14,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   ContractTransactionReceipt,
   AbiCoder,
 } from "ethers";
@@ -27,8 +27,8 @@ import { groth16 } from "snarkjs";
 import { stringifyBigInts } from "maci-crypto";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  User,
-  UTXO,
+  type User,
+  type UTXO,
   newUser,
   newUTXO,
   newNullifier,
@@ -42,8 +42,10 @@ import {
   encodeToBytesForDeposit,
   encodeToBytesForWithdraw,
 } from "./utils";
-import { Zeto_AnonNullifier } from "../typechain-types";
+import { type Zeto_AnonNullifier } from "../typechain-types";
 import { deployZeto } from "./lib/deploy";
+
+const { ethers } = await network.getOrCreate();
 const USDC_SEPOLIA_ADDRESS = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238";
 const TRANSFER_AMOUNT = 1000; // 0.001000 UDSC
 

@@ -1,18 +1,23 @@
-// set this to turn off paramters checking in the deployment scripts
-process.env.TEST_DEPLOY_SCRIPTS = "true";
-
-import {
-  deployFungible as deployFungibleUpgradeable,
-  deployNonFungible as deployNonFungibleUpgradeable,
-} from "../../scripts/deploy_upgradeable";
-import {
-  deployFungible as deployFungibleCloneable,
-  deployNonFungible as deployNonFungibleCloneable,
-} from "../../scripts/deploy_cloneable";
 import fungibilities from "../../scripts/tokens.json";
 import { logger } from "./utils";
-import { ethers } from "hardhat";
+import { network } from "hardhat";
 import { assertEip170Compliant } from "./eip170";
+
+const { ethers } = await network.getOrCreate();
+
+// set this to turn off paramters checking in the deployment scripts
+// the scripts run their command line deployment when loaded, so they must only
+// be imported after this is set
+process.env.TEST_DEPLOY_SCRIPTS = "true";
+
+const {
+  deployFungible: deployFungibleUpgradeable,
+  deployNonFungible: deployNonFungibleUpgradeable,
+} = await import("../../scripts/deploy_upgradeable");
+const {
+  deployFungible: deployFungibleCloneable,
+  deployNonFungible: deployNonFungibleCloneable,
+} = await import("../../scripts/deploy_cloneable");
 
 export async function deployZeto(tokenName: string) {
   await assertEip170Compliant(tokenName);

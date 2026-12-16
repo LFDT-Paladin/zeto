@@ -14,16 +14,21 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network, upgrades } from "hardhat";
-import { Signer } from "ethers";
+import hre, { network } from "hardhat";
+import { upgrades as hardhatUpgrades } from "@openzeppelin/hardhat-upgrades";
+import { type Signer } from "ethers";
 import { expect } from "chai";
+
+const connection = await network.getOrCreate();
+const { ethers, networkConfig } = connection;
+const upgrades = await hardhatUpgrades(hre, connection);
 
 describe("(factory upgradeable) Zeto based fungible token with anonymity without encryption or nullifier", function () {
   let deployer: Signer;
   let nonOwner: Signer;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }

@@ -16,14 +16,14 @@
 
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
 } from "ethers";
 import {
   genKeypair,
   formatPrivKeyForBabyJub,
 } from "maci-crypto";
-import { Logger, ILogObj } from "tslog";
+import { Logger, type ILogObj } from "tslog";
 const logLevel = process.env.LOG_LEVEL || "3";
 export const logger: Logger<ILogObj> = new Logger({ name: "e2e", minLevel: parseInt(logLevel) });
 

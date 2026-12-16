@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, ignition, network } from "hardhat";
+import { network } from "hardhat";
 import {
-  Signer,
+  type Signer,
   AbiCoder,
-  BigNumberish,
+  type BigNumberish,
   ContractTransactionReceipt,
 } from "ethers";
 import { expect } from "chai";
@@ -26,8 +26,8 @@ import { loadCircuit } from "zeto-js";
 import zkEscrowModule from "../../ignition/modules/test/escrow1";
 import { prepareProof } from "../lib/anon_zeto_helpers";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   doMint,
@@ -36,6 +36,8 @@ import {
 } from "../lib/utils";
 import { loadProvingKeys } from "../utils";
 import { deployZeto } from "../lib/deploy";
+
+const { ethers, ignition, networkConfig } = await network.getOrCreate();
 
 // ABI fragments for the ZetoLockableCapability *Args payloads.
 // These mirror the canonical encodings used by every Zeto token that
@@ -87,7 +89,7 @@ describe("Escrow flow for payment with Zeto_Anon", function () {
   let paymentId: any;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }

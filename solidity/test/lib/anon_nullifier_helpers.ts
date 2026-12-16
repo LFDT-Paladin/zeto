@@ -6,10 +6,10 @@
 // unlocked-input transfers and createLock). Extracted so escrow and other suites
 // can use them without importing the full `zeto_anon_nullifier.ts` Hardhat module.
 
-import { AbiCoder, BigNumberish, ethers } from "ethers";
+import { AbiCoder, type BigNumberish, ethers } from "ethers";
 import { encodeProof } from "zeto-js";
 import { groth16 } from "snarkjs";
-import { User, UTXO, logger } from "./utils";
+import { type User, type UTXO, logger } from "./utils";
 
 /**
  * Build a Groth16 proof for an unlocked-input nullifier transfer (merkle-backed).

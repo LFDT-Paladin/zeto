@@ -15,8 +15,12 @@
 // limitations under the License.
 import fs from "fs";
 import path from "path";
-import { ethers, network } from "hardhat";
-import { ContractTransactionReceipt, Signer, BigNumberish } from "ethers";
+import { network } from "hardhat";
+import {
+  ContractTransactionReceipt,
+  type Signer,
+  type BigNumberish,
+} from "ethers";
 import { expect } from "chai";
 import { loadCircuit, encodeProof, newEncryptionNonce, kycHash } from "zeto-js";
 import { groth16 } from "snarkjs";
@@ -29,8 +33,8 @@ import AsyncLock from "async-lock";
 const lock = new AsyncLock();
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   newNullifier,
@@ -46,6 +50,8 @@ import {
   prepareNullifierWithdrawProof,
 } from "../utils";
 import { deployZeto } from "../lib/deploy";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 
 const TOTAL_AMOUNT = parseInt(process.env.TOTAL_ROUNDS || "1000");
 const TX_CONCURRENCY = parseInt(process.env.TX_CONCURRENCY || "1");
@@ -82,7 +88,7 @@ describe.skip("(Gas cost analysis) Zeto based fungible token with anonymity usin
   const reportPrefix = date.toISOString();
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }

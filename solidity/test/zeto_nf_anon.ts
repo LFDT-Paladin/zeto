@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
-  Signer,
-  BigNumberish,
-  AddressLike,
+  type Signer,
+  type BigNumberish,
+  type AddressLike,
   AbiCoder,
   ZeroAddress,
   ContractTransactionReceipt,
@@ -28,8 +28,8 @@ import { loadCircuit, tokenUriHash, encodeProof } from "zeto-js";
 import { groth16 } from "snarkjs";
 import { formatPrivKeyForBabyJub, stringifyBigInts } from "maci-crypto";
 import {
-  User,
-  UTXO,
+  type User,
+  type UTXO,
   newUser,
   newAssetUTXO,
   doMint,
@@ -41,6 +41,8 @@ import {
   calculateCancelHash,
 } from "./utils";
 import { deployZeto } from "./lib/deploy";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 describe("Zeto based non-fungible token with anonymity without encryption or nullifiers", function () {
   let deployer: Signer;
   let Alice: User;
@@ -53,7 +55,7 @@ describe("Zeto based non-fungible token with anonymity without encryption or nul
   let circuit: any, provingKey: any;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -104,7 +106,7 @@ describe("Zeto based non-fungible token with anonymity without encryption or nul
     // the following failure cases rely on the hardhat network
     // to return the details of the errors. This is not possible
     // on non-hardhat networks
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
@@ -580,7 +582,7 @@ describe("Zeto based non-fungible token with anonymity without encryption or nul
       });
 
       it("spendLock() with a different payload reverts with InvalidUnlockHash", async function () {
-        if (network.name !== "hardhat") {
+        if (networkConfig.type !== "edr-simulated") {
           this.skip();
         }
         const wrongOut = newAssetUTXO(tokenId, uri, Alice);
@@ -621,7 +623,7 @@ describe("Zeto based non-fungible token with anonymity without encryption or nul
       // A locked UTXO must not be consumable by the public transfer()
       // entry point — only spendLock / cancelLock can move it. The
       // storage layer enforces this with `AlreadyLocked`.
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -643,7 +645,7 @@ describe("Zeto based non-fungible token with anonymity without encryption or nul
 
     describe("negative cases for the lock lifecycle", function () {
       // These tests rely on hardhat-style revert decoding.
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -984,6 +986,6 @@ function encodeToBytes(proof: any) {
   );
 }
 
-module.exports = {
+export {
   prepareProof,
 };

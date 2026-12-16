@@ -14,15 +14,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ignition, network } from "hardhat";
+import { network } from "hardhat";
 import { expect } from "chai";
 import tendecimalsModule from "../../ignition/modules/test/tendecimals";
+
+const { ignition, networkConfig } = await network.getOrCreate();
 
 describe("Test token implementations with decimals override", function () {
   let tendecimals: any;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }

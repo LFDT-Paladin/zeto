@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "description": "Zero knowledge proof based UTXO tokens toolkit for fungible or non-fungible assets",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "prettier": "npx prettier contracts scripts ignition test --check",
     "prettier:fix": "npm run prettier -- --write",
@@ -16,15 +17,29 @@
     "url": "https://github.com/LFDT-Paladin/zeto"
   },
   "license": "Apache-2.0",
+  "files": [
+    "contracts",
+    "!contracts/test",
+    "ignition/modules",
+    "!ignition/modules/test",
+    "scripts"
+  ],
   "devDependencies": {
     "@iden3/js-merkletree": "^1.2.0",
-    "@nomicfoundation/hardhat-chai-matchers": "^2.0.6",
-    "@nomicfoundation/hardhat-ignition-ethers": "^0.15.0",
-    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@nomicfoundation/hardhat-ignition": "^3.1.11",
+    "@nomicfoundation/hardhat-ignition-ethers": "^3.1.6",
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@openzeppelin/hardhat-upgrades": "^4.1.0",
+    "@solidstate/hardhat-contract-sizer": "^3.0.3",
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "chai": "^6.3.0",
     "circomlibjs": "^0.1.7",
-    "hardhat-contract-sizer": "^2.10.1",
-    "maci-crypto": "1.1.1",
+    "ethers": "^6.17.0",
+    "hardhat": "^3.25.0",
+    "maci-crypto": "^1.2.5",
     "mlkem": "^2.3.1",
+    "mocha": "^12.0.3",
     "prettier": "^3.3.3",
     "snarkjs": "0.7.5",
     "tslog": "^4.10.2",
@@ -32,9 +47,8 @@
   },
   "dependencies": {
     "@iden3/contracts": "file:../../contracts",
-    "@openzeppelin/contracts": "^5.1.0",
-    "@openzeppelin/contracts-upgradeable": "^5.0.2",
-    "@openzeppelin/hardhat-upgrades": "^3.2.1",
+    "@openzeppelin/contracts": "~5.4.0",
+    "@openzeppelin/contracts-upgradeable": "~5.4.0",
     "async-lock": "^1.4.1"
   }
 }

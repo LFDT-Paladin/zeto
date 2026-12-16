@@ -14,11 +14,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network, upgrades } from "hardhat";
+import hre, { network } from "hardhat";
+import { upgrades as hardhatUpgrades } from "@openzeppelin/hardhat-upgrades";
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   AbiCoder,
   ZeroAddress,
 } from "ethers";
@@ -28,8 +29,8 @@ chai.config.truncateThreshold = 0; // disable truncating
 import { loadCircuit, Poseidon } from "zeto-js";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   newNullifier,
@@ -58,8 +59,12 @@ import {
   encodeToBytes,
 } from "./lib/anon_nullifier_helpers";
 import { deployZeto } from "./lib/deploy";
-import { Zeto_AnonNullifier } from "../typechain-types";
+import { type Zeto_AnonNullifier } from "../typechain-types";
 import smt from "../ignition/modules/test/smt";
+
+const connection = await network.getOrCreate();
+const { ethers, networkConfig } = connection;
+const upgrades = await hardhatUpgrades(hre, connection);
 
 describe("Zeto based fungible token with anonymity using nullifiers without encryption", function () {
   let deployer: Signer;
@@ -79,7 +84,7 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
     if (process.env.SKIP_ANON_NULLIFIER_TESTS === "true") {
       this.skip();
     }
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -1056,7 +1061,7 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
 
     describe("negative cases for the lock lifecycle", function () {
       // These tests rely on hardhat-style revert decoding. Skip on real chains.
-      if (network.name !== "hardhat") {
+      if (networkConfig.type !== "edr-simulated") {
         return;
       }
 
@@ -1329,7 +1334,7 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
     // the following failure cases rely on the hardhat network
     // to return the details of the errors. This is not possible
     // on non-hardhat networks
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
@@ -1644,7 +1649,7 @@ describe("Zeto based fungible token with anonymity using nullifiers without encr
   }
 });
 
-module.exports = {
+export {
   prepareProof,
   encodeToBytes,
 };

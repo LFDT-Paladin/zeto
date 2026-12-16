@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, ignition, network } from "hardhat";
+import { network } from "hardhat";
 import {
-  Signer,
+  type Signer,
   AbiCoder,
-  BigNumberish,
+  type BigNumberish,
   ContractTransactionReceipt,
 } from "ethers";
 import { expect } from "chai";
@@ -34,8 +34,8 @@ import { prepareProof as prepareNullifierUnlockedProof } from "../lib/anon_nulli
 // (same circuit helper as in `zeto_anon.ts`), not from the nullifier suite.
 import { prepareProof as prepareProofAnonCircuit } from "../lib/anon_zeto_helpers";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   newNullifier,
@@ -45,6 +45,8 @@ import {
 } from "../lib/utils";
 import { loadProvingKeys } from "../utils";
 import { deployZeto } from "../lib/deploy";
+
+const { ethers, ignition, networkConfig } = await network.getOrCreate();
 
 // ABI fragments mirror the canonical ZetoLockableCapability *Args
 // payloads used uniformly across all Zeto tokens.
@@ -100,7 +102,7 @@ describe("Escrow flow for payment with Zeto_AnonNullifier", function () {
   let smtAlice: Merkletree;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       this.timeout(120000);
     }
     let [d, a, b, c] = await ethers.getSigners();

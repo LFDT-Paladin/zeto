@@ -16,10 +16,10 @@
 
 import { readFileSync } from "fs";
 import * as path from "path";
-import { AbiCoder, BigNumberish, keccak256, toUtf8Bytes } from "ethers";
+import { AbiCoder, type BigNumberish, keccak256, toUtf8Bytes } from "ethers";
 import { groth16 } from "snarkjs";
 import { loadCircuit, encodeProof } from "zeto-js";
-import { User, UTXO, ZERO_UTXO, logger } from "./lib/utils";
+import { type User, type UTXO, ZERO_UTXO, logger } from "./lib/utils";
 
 function provingKeysRoot() {
   const PROVING_KEYS_ROOT = process.env.PROVING_KEYS_ROOT;

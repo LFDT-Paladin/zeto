@@ -14,11 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { ethers, network } from "hardhat";
+import { network } from "hardhat";
 import {
   ContractTransactionReceipt,
-  Signer,
-  BigNumberish,
+  type Signer,
+  type BigNumberish,
   AbiCoder,
 } from "ethers";
 import { expect } from "chai";
@@ -38,8 +38,8 @@ import {
 } from "maci-crypto";
 import { Merkletree, InMemoryDB, str2Bytes } from "@iden3/js-merkletree";
 import {
-  UTXO,
-  User,
+  type UTXO,
+  type User,
   newUser,
   newUTXO,
   newNullifier,
@@ -55,6 +55,8 @@ import {
   encodeToBytesForWithdraw,
 } from "./utils";
 import { deployZeto } from "./lib/deploy";
+
+const { ethers, networkConfig } = await network.getOrCreate();
 const poseidonHash = Poseidon.poseidon4;
 
 describe(
@@ -80,7 +82,7 @@ describe(
   let smtBob: Merkletree;
 
   before(async function () {
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       // accommodate for longer block times on public networks
       this.timeout(120000);
     }
@@ -592,7 +594,7 @@ describe(
     // the following failure cases rely on the hardhat network
     // to return the details of the errors. This is not possible
     // on non-hardhat networks
-    if (network.name !== "hardhat") {
+    if (networkConfig.type !== "edr-simulated") {
       return;
     }
 
